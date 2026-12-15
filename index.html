@@ -118,10 +118,13 @@
 
                 <!-- 우측 액션 영역 -->
                 <div class="flex flex-wrap items-center justify-between md:justify-end gap-2 shrink-0">
-                    <button onclick="openPledgeModal(true)" id="pledge-status-badge" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100/80 text-emerald-700 border border-emerald-200/80 text-xs font-bold transition" title="클릭하여 방 코드·이름 또는 약속 다시 확인">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                        <span id="header-student-label">자유시간 약속 확인됨</span>
-                    </button>
+                    <div class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200/90 text-xs font-bold">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span id="header-student-label">입장 대기 중</span>
+                        <button type="button" onclick="openPledgeModal(true)" class="ml-1.5 px-2 py-0.5 rounded-lg bg-white hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-extrabold transition shadow-2xs" title="내 번호·이름·방 코드 수정">
+                            ✏️ 내 정보 수정
+                        </button>
+                    </div>
 
                     <button onclick="openLiveMonitorModal()" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-700 border border-indigo-200/90 text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
                         <span id="header-teacher-lock-icon" class="text-xs">🔒</span>
@@ -253,8 +256,8 @@
                 <span>방 코드·QR</span>
             </button>
             <button onclick="openPledgeModal(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-500 hover:text-slate-800 border border-slate-200 transition font-semibold">
-                <span>📋</span>
-                <span>주의사항 다시 보기</span>
+                <span>✏️</span>
+                <span>내 정보·약속 수정</span>
             </button>
             <button onclick="openTeacherModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-500 hover:text-slate-800 border border-slate-200 transition font-semibold">
                 <span>🔒</span>
@@ -264,7 +267,7 @@
     </footer>
 
     <!-- =====================================================================
-         [모달 0] 접속 시 필수: 방 코드 + 번호·이름 + 주의사항 약속 서약 모달
+         [모달 0] 접속 시 필수: 방 코드 + 번호 + 이름 + 주의사항 약속 서약 모달
     ====================================================================== -->
     <div id="pledge-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-md p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 animate-modal my-auto">
@@ -277,14 +280,19 @@
                     </div>
                     <div>
                         <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">CLASSROOM TABLET CHECK-IN</span>
-                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                        <h2 id="pledge-modal-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
                             태블릿 자유시간 입장 안내
                         </h2>
                     </div>
                 </div>
-                <button type="button" onclick="openLiveMonitorModal()" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-extrabold shrink-0 transition">
-                    🔒 교사용 전용
-                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="openLiveMonitorModal()" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-extrabold transition">
+                        🔒 교사용 전용
+                    </button>
+                    <button type="button" id="pledge-close-btn" onclick="closePledgeModal()" class="hidden w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold items-center justify-center transition" title="닫기">
+                        ✕
+                    </button>
+                </div>
             </div>
 
             <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-3.5 space-y-2 mb-4">
@@ -308,9 +316,9 @@
                 </div>
             </div>
 
-            <!-- 1단계 & 2단계: 선생님 안내 방 코드 + 번호 및 이름 -->
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-4">
-                <div class="sm:col-span-5">
+            <!-- 1단계 & 2단계 & 3단계: 선생님 안내 방 코드 + 번호 + 이름 -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-4">
+                <div class="sm:col-span-4">
                     <label for="student-room-input" class="block text-xs font-bold text-slate-600 mb-1.5">
                         1) 선생님 방 코드
                     </label>
@@ -320,33 +328,49 @@
                         maxlength="10"
                         autocomplete="off"
                         oninput="validatePledgeForm()"
-                        onkeydown="if(event.key === 'Enter') document.getElementById('student-name-input').focus()"
+                        onkeydown="if(event.key === 'Enter') document.getElementById('student-number-input').focus()"
                         placeholder="예: 4829"
                         class="w-full px-3.5 py-3 rounded-xl border-2 border-indigo-200 bg-indigo-50/40 text-sm sm:text-base font-mono font-extrabold text-indigo-950 placeholder-slate-400 focus:outline-none focus:border-indigo-600 focus:bg-white transition uppercase"
                     />
                 </div>
-                <div class="sm:col-span-7">
+                <div class="sm:col-span-3">
+                    <label for="student-number-input" class="block text-xs font-bold text-slate-600 mb-1.5">
+                        2) 번호
+                    </label>
+                    <input
+                        type="text"
+                        id="student-number-input"
+                        inputmode="numeric"
+                        maxlength="4"
+                        autocomplete="off"
+                        oninput="validatePledgeForm()"
+                        onkeydown="if(event.key === 'Enter') document.getElementById('student-name-input').focus()"
+                        placeholder="예: 5"
+                        class="w-full px-3.5 py-3 rounded-xl border-2 border-slate-300 text-sm sm:text-base font-mono font-bold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-600 transition bg-white"
+                    />
+                </div>
+                <div class="sm:col-span-5">
                     <label for="student-name-input" class="block text-xs font-bold text-slate-600 mb-1.5">
-                        2) 내 번호와 이름
+                        3) 이름
                     </label>
                     <input
                         type="text"
                         id="student-name-input"
-                        maxlength="20"
+                        maxlength="15"
                         autocomplete="off"
                         oninput="validatePledgeForm()"
                         onkeydown="if(event.key === 'Enter') document.getElementById('pledge-input').focus()"
-                        placeholder="예: 5번 김하늘"
+                        placeholder="예: 김하늘"
                         class="w-full px-3.5 py-3 rounded-xl border-2 border-slate-300 text-sm sm:text-base font-bold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-600 transition bg-white"
                     />
                 </div>
             </div>
 
-            <!-- 3단계: 약속 문장 입력 -->
+            <!-- 4단계: 약속 문장 입력 -->
             <div id="pledge-input-section">
                 <div class="flex items-center justify-between mb-1.5">
                     <label for="pledge-input" class="text-xs font-bold text-slate-600">
-                        3) 아래 약속 문장을 똑같이 입력하세요:
+                        4) 아래 약속 문장을 똑같이 입력하세요:
                     </label>
                     <span id="pledge-progress-text" class="text-xs font-bold text-slate-400">0 / 19자</span>
                 </div>
@@ -376,7 +400,7 @@
                     </div>
                 </div>
                 <p id="pledge-helper-msg" class="text-xs text-slate-500 font-medium mt-1.5 min-h-[18px]">
-                    방 코드, 번호·이름, 약속 문장을 모두 입력하면 입장 버튼이 열립니다.
+                    방 코드, 번호, 이름, 약속 문장을 모두 입력하면 입장 버튼이 열립니다.
                 </p>
             </div>
 
@@ -388,8 +412,13 @@
                     disabled
                     class="w-full py-3.5 px-5 rounded-xl bg-slate-200 text-slate-400 font-extrabold text-sm sm:text-base transition flex items-center justify-center gap-2 cursor-not-allowed"
                 >
-                    <span id="pledge-btn-text">방 코드·이름과 약속 문장을 입력해 주세요</span>
+                    <span id="pledge-btn-text">방 코드·번호·이름과 약속 문장을 입력해 주세요</span>
                 </button>
+                <div id="pledge-reset-bar" class="hidden pt-1">
+                    <button type="button" onclick="resetStudentProfile()" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition">
+                        🔄 정보 초기화 (새 학생 입력하기)
+                    </button>
+                </div>
                 <div class="flex flex-wrap items-center justify-center gap-3 pt-1.5 text-xs font-bold text-slate-400">
                     <button type="button" onclick="openQrModal()" class="inline-flex items-center gap-1 hover:text-indigo-600 transition">
                         <span>📱</span>
@@ -602,7 +631,7 @@
                     -
                 </div>
                 <p class="text-[11px] text-indigo-100 mt-1.5">
-                    ※ 아래 QR 코드를 스캔하면 방 코드가 자동으로 입력됩니다!
+                    ※ 아래 QR 코드를 스캔하면 방 코드와 서버 연결 설정이 자동으로 적용됩니다!
                 </p>
             </div>
 
@@ -854,8 +883,8 @@
 
                 <div id="cloud-setup-panel" class="hidden mt-3 pt-3 border-t border-slate-200/80 space-y-3 text-left">
                     <div class="bg-white rounded-xl p-3 border border-slate-200/80 text-xs text-slate-600 space-y-1.5 leading-relaxed">
-                        <p class="font-extrabold text-slate-900">📌 여러 태블릿 간 실시간 동기화(Firebase) 연결 안내</p>
-                        <p>다른 태블릿에서 접속한 학생 현황을 실시간으로 보려면 Firebase 콘솔(<strong>freetime-7f0a7</strong>)의 웹 앱 설정 코드(<code>firebaseConfig</code>)를 아래에 붙여넣고 연결해 주세요.</p>
+                        <p class="font-extrabold text-slate-900">📌 모바일·태블릿 간 실시간 동기화(Firebase) 연결 안내</p>
+                        <p>다른 모바일·태블릿 기기에서 접속한 학생 현황을 실시간으로 보려면 Firebase 콘솔의 웹 앱 설정 코드(<code>firebaseConfig</code>)를 아래에 붙여넣고 연결해 주세요. (연결 후 <strong>방 코드·QR</strong>을 띄우면 학생 모바일 기기에도 자동 연결됩니다)</p>
                         <div class="pt-1 flex flex-wrap items-center gap-2">
                             <button type="button" onclick="copyFirestoreRulesSnippet()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition">
                                 📋 Firestore 보안 규칙 복사
@@ -1250,12 +1279,13 @@
 
     <script type="module">
         import { initializeApp, deleteApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ==========================================
         // 1. 전역 상태 · 로컬/클라우드 실시간 동기화 · 교사 PIN 잠금
         // ==========================================
+        const STUDENT_PROFILE_KEY = 'tablet_ft_student_profile_v2';
         const STUDENT_ID_KEY = 'tablet_ft_student_uid_v1';
         const STUDENT_ROOM_KEY = 'tablet_ft_student_room_v1';
         const STUDENT_NAME_KEY = 'tablet_ft_student_name_v1';
@@ -1266,14 +1296,28 @@
         const LOCAL_SESSIONS_KEY = 'tablet_ft_local_sessions_v1';
         const LOCAL_PARTIES_KEY = 'tablet_ft_local_parties_v1';
 
-        const FIRESTORE_RULES_SNIPPET = `rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if request.auth != null;
-    }
-  }
-}`;
+        const FIRESTORE_RULES_SNIPPET = [
+            "rules_version = '2';",
+            "service cloud.firestore {",
+            "  match /databases/{database}/documents {",
+            "    match /{document=**} {",
+            "      allow read, write: if request.auth != null;",
+            "    }",
+            "  }",
+            "}"
+        ].join("\n");
+
+        function normalizeRoomCode(raw) {
+            return String(raw || '').trim().replace(/\s+/g, '').toUpperCase();
+        }
+
+        function getTodayDateString() {
+            const d = new Date();
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
 
         function getOrCreateStudentUid() {
             let uid = localStorage.getItem(STUDENT_ID_KEY);
@@ -1284,57 +1328,141 @@ service cloud.firestore {
             return uid;
         }
 
-        function getInitialRoomCode() {
+        function encodeFirebaseConfigToUrlParam(configObj) {
+            try {
+                const jsonStr = JSON.stringify(configObj);
+                const bytes = new TextEncoder().encode(jsonStr);
+                let bin = '';
+                bytes.forEach(b => { bin += String.fromCharCode(b); });
+                return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function decodeFirebaseConfigFromUrlParam(b64) {
+            try {
+                let str = String(b64 || '').replace(/-/g, '+').replace(/_/g, '/');
+                while (str.length % 4) str += '=';
+                const bin = atob(str);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                const parsed = JSON.parse(new TextDecoder().decode(bytes));
+                if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+            } catch (e) {}
+            return null;
+        }
+
+        function absorbUrlParameters() {
+            let urlRoom = '';
             try {
                 const params = new URLSearchParams(window.location.search);
-                const urlRoom = (params.get('room') || '').trim().toUpperCase();
-                if (urlRoom) return urlRoom;
+                urlRoom = normalizeRoomCode(params.get('room'));
+                const fbcParam = params.get('fbc');
+                if (fbcParam) {
+                    const decodedCfg = decodeFirebaseConfigFromUrlParam(fbcParam);
+                    if (decodedCfg) {
+                        localStorage.setItem(CUSTOM_FIREBASE_KEY, JSON.stringify(decodedCfg));
+                    }
+                }
             } catch (e) {}
-            const savedStudentRoom = (localStorage.getItem(STUDENT_ROOM_KEY) || '').trim().toUpperCase();
-            if (savedStudentRoom) return savedStudentRoom;
-            const savedTeacherRoom = (localStorage.getItem(TEACHER_ROOM_KEY) || '').trim().toUpperCase();
+            return urlRoom;
+        }
+
+        function loadSavedStudentProfile() {
+            try {
+                const raw = localStorage.getItem(STUDENT_PROFILE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') return parsed;
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        function saveStudentProfileToStorage(profileObj) {
+            try {
+                localStorage.setItem(STUDENT_PROFILE_KEY, JSON.stringify(profileObj));
+                localStorage.setItem(STUDENT_ROOM_KEY, profileObj.roomCode || '');
+                localStorage.setItem(STUDENT_NAME_KEY, profileObj.displayName || '');
+            } catch (e) {}
+        }
+
+        const urlRoomCode = absorbUrlParameters();
+        const studentUid = getOrCreateStudentUid();
+        let studentProfile = loadSavedStudentProfile();
+
+        if (!studentProfile) {
+            const legacyRoom = normalizeRoomCode(localStorage.getItem(STUDENT_ROOM_KEY));
+            const legacyName = (localStorage.getItem(STUDENT_NAME_KEY) || '').trim();
+            studentProfile = {
+                studentUid,
+                roomCode: urlRoomCode || legacyRoom || '',
+                studentNumber: '',
+                studentName: legacyName,
+                displayName: legacyName,
+                pledgeAgreed: false,
+                sessionDate: getTodayDateString(),
+                sessionId: 'sess_' + Date.now().toString(36),
+                agreedAt: 0
+            };
+        } else {
+            studentProfile.studentUid = studentUid;
+            studentProfile.roomCode = normalizeRoomCode(studentProfile.roomCode);
+            if (urlRoomCode && studentProfile.roomCode !== urlRoomCode) {
+                studentProfile.roomCode = urlRoomCode;
+                studentProfile.sessionDate = getTodayDateString();
+                if (studentProfile.pledgeAgreed) {
+                    saveStudentProfileToStorage(studentProfile);
+                }
+            }
+        }
+
+        function getInitialTeacherRoomCode() {
+            if (urlRoomCode) return urlRoomCode;
+            if (studentProfile && studentProfile.roomCode) return normalizeRoomCode(studentProfile.roomCode);
+            const savedTeacherRoom = normalizeRoomCode(localStorage.getItem(TEACHER_ROOM_KEY));
             if (savedTeacherRoom) return savedTeacherRoom;
             const generated = String(Math.floor(1000 + Math.random() * 9000));
             localStorage.setItem(TEACHER_ROOM_KEY, generated);
             return generated;
         }
 
-        const studentUid = getOrCreateStudentUid();
-        let currentStudentRoom = (localStorage.getItem(STUDENT_ROOM_KEY) || '').trim().toUpperCase();
-        let currentStudentName = (localStorage.getItem(STUDENT_NAME_KEY) || '').trim();
-        let teacherRoomCode = getInitialRoomCode();
-        if (!currentStudentRoom) {
-            try {
-                const urlRoom = (new URLSearchParams(window.location.search).get('room') || '').trim().toUpperCase();
-                if (urlRoom) currentStudentRoom = urlRoom;
-            } catch (e) {}
-        }
+        let currentStudentRoom = normalizeRoomCode(studentProfile.roomCode);
+        let currentStudentNumber = String(studentProfile.studentNumber || '').trim();
+        let currentStudentRawName = String(studentProfile.studentName || '').trim();
+        let currentStudentName = String(studentProfile.displayName || '').trim();
+        let teacherRoomCode = getInitialTeacherRoomCode();
 
         let teacherPinCode = localStorage.getItem(TEACHER_PIN_KEY) || '1234';
-        let pendingTeacherAction = 'monitor'; // 'monitor' | 'menu'
+        let pendingTeacherAction = 'monitor';
         let teacherViewAllRooms = false;
-        let monitorViewMode = 'students'; // 'students' | 'alerts' | 'activities'
+        let monitorViewMode = 'students';
 
         // 활동 및 이탈 감지 상태
         let currentActivityId = 'menu';
         let currentActivityTitle = '메뉴판 둘러보기';
         let currentActivityType = 'browsing';
-        let presenceState = 'active'; // 'active' | 'approved_external' | 'departed' | 'returned_after_departure'
+        let presenceState = 'active';
         let approvedExternalUntil = 0;
         let lastExternalTitle = '';
         let departureCount = 0;
         let lastDepartureAt = 0;
         let lastDepartureFrom = '';
+        let isPageUnloading = false;
+        let pendingDepartureTimer = null;
 
-        // 실시간 데이터 스토어 (Map<id, obj>)
+        // 실시간 데이터 스토어
         let liveSessionsMap = new Map();
         let livePartiesMap = new Map();
 
-        // Firebase 핸들
+        // Firebase 핸들 및 인증 완료 대기 프로미스
         let fbApp = null;
         let fbAuth = null;
         let fbDb = null;
         let fbConnected = false;
+        let fbCurrentUser = null;
+        let authReadyPromise = Promise.resolve(null);
         let unsubSessions = null;
         let unsubParties = null;
         let unsubSettings = null;
@@ -1429,9 +1557,10 @@ service cloud.firestore {
                     : 'w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0';
             }
             if (statusText) {
+                const projectName = (resolved && resolved.config && resolved.config.projectId) ? resolved.config.projectId : 'Firebase';
                 statusText.textContent = labelText || (connected
-                    ? `🟢 실시간 클라우드 서버 연결됨 (${resolved?.config?.projectId || 'Firebase'}) · 모든 태블릿 동기화 중`
-                    : '🟡 기기 내 동기화 모드 (다른 태블릿까지 실시간 연동하려면 ⚙️ 서버 설정에서 Firebase 설정을 연결하세요)');
+                    ? `🟢 실시간 클라우드 서버 연결됨 (${projectName}) · 모바일·PC 실시간 동기화 중`
+                    : '🟡 기기 내 동기화 모드 (모바일 기기까지 실시간 연동하려면 ⚙️ 서버 설정에서 Firebase 설정을 연결하세요)');
             }
             if (disconnectBtn) {
                 if (resolved && resolved.isCustom) disconnectBtn.classList.remove('hidden');
@@ -1453,6 +1582,21 @@ service cloud.firestore {
             if (banner) banner.classList.add('hidden');
         }
 
+        function waitForFirebaseAuth(authInstance) {
+            return new Promise((resolve) => {
+                if (authInstance.currentUser) {
+                    resolve(authInstance.currentUser);
+                    return;
+                }
+                const unsub = onAuthStateChanged(authInstance, (user) => {
+                    if (user) {
+                        unsub();
+                        resolve(user);
+                    }
+                });
+            });
+        }
+
         async function initFirebaseSync() {
             loadLocalSyncState();
             refreshAllRealtimeViews();
@@ -1461,9 +1605,12 @@ service cloud.firestore {
             if (unsubParties) { try { unsubParties(); } catch (e) {} unsubParties = null; }
             if (unsubSettings) { try { unsubSettings(); } catch (e) {} unsubSettings = null; }
 
+            fbConnected = false;
+            fbCurrentUser = null;
+
             const resolved = getResolvedFirebaseConfig();
             if (!resolved) {
-                fbConnected = false;
+                authReadyPromise = Promise.resolve(null);
                 updateCloudSyncBanner(false);
                 return;
             }
@@ -1476,43 +1623,65 @@ service cloud.firestore {
                 fbAuth = getAuth(fbApp);
                 fbDb = getFirestore(fbApp);
 
+                authReadyPromise = waitForFirebaseAuth(fbAuth);
+
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(fbAuth, __initial_auth_token);
+                    try {
+                        await signInWithCustomToken(fbAuth, __initial_auth_token);
+                    } catch (tokenErr) {
+                        await signInAnonymously(fbAuth);
+                    }
                 } else {
                     await signInAnonymously(fbAuth);
+                }
+
+                fbCurrentUser = await authReadyPromise;
+                if (!fbCurrentUser) {
+                    throw new Error('익명 인증 세션을 생성하지 못했습니다.');
                 }
 
                 fbConnected = true;
                 hideFirestoreError();
                 updateCloudSyncBanner(true);
 
-                const appNamespace = (typeof __app_id !== 'undefined' && __app_id) ? __app_id : 'freetime_classroom';
-                const sessionsCol = collection(fbDb, 'artifacts', appNamespace, 'public', 'data', 'sessions');
-                const partiesCol = collection(fbDb, 'artifacts', appNamespace, 'public', 'data', 'parties');
-                const settingsDoc = doc(fbDb, 'artifacts', appNamespace, 'public', 'data', 'settings', 'teacher_config');
+                const { sessionsCol, partiesCol, settingsDoc } = getFirestorePaths();
 
                 unsubSessions = onSnapshot(sessionsCol, (snap) => {
                     hideFirestoreError();
-                    snap.docChanges().forEach(change => {
-                        if (change.type === 'removed') {
-                            liveSessionsMap.delete(change.doc.id);
-                        } else {
-                            liveSessionsMap.set(change.doc.id, { id: change.doc.id, ...change.doc.data() });
+                    const nextMap = new Map();
+                    snap.forEach((docSnap) => {
+                        const data = docSnap.data();
+                        if (data && typeof data === 'object') {
+                            nextMap.set(docSnap.id, {
+                                id: docSnap.id,
+                                ...data,
+                                roomCode: normalizeRoomCode(data.roomCode)
+                            });
                         }
                     });
+                    if (pledgeCompleted && currentStudentRoom && currentStudentName && !nextMap.has(studentUid)) {
+                        const localMine = liveSessionsMap.get(studentUid);
+                        if (localMine) nextMap.set(studentUid, localMine);
+                    }
+                    liveSessionsMap = nextMap;
                     refreshAllRealtimeViews();
                 }, (err) => {
                     showFirestoreError(`세션 동기화 오류: ${err.message || err.code}`);
                 });
 
                 unsubParties = onSnapshot(partiesCol, (snap) => {
-                    snap.docChanges().forEach(change => {
-                        if (change.type === 'removed') {
-                            livePartiesMap.delete(change.doc.id);
-                        } else {
-                            livePartiesMap.set(change.doc.id, { id: change.doc.id, ...change.doc.data() });
+                    const nextParties = new Map();
+                    snap.forEach((docSnap) => {
+                        const data = docSnap.data();
+                        if (data && typeof data === 'object') {
+                            nextParties.set(docSnap.id, {
+                                id: docSnap.id,
+                                ...data,
+                                roomCode: normalizeRoomCode(data.roomCode)
+                            });
                         }
                     });
+                    livePartiesMap = nextParties;
                     refreshAllRealtimeViews();
                 }, (err) => {
                     showFirestoreError(`파티 모집 동기화 오류: ${err.message || err.code}`);
@@ -1526,13 +1695,14 @@ service cloud.firestore {
                             localStorage.setItem(TEACHER_PIN_KEY, teacherPinCode);
                         }
                     }
-                });
+                }, () => {});
 
                 if (pledgeCompleted && currentStudentRoom && currentStudentName) {
                     await syncStudentActivity(currentActivityId, currentActivityTitle, currentActivityType);
                 }
             } catch (err) {
                 fbConnected = false;
+                fbCurrentUser = null;
                 updateCloudSyncBanner(false, `⚠️ 서버 연결 실패: ${err.message || '설정을 확인해 주세요'}`);
             }
         }
@@ -1554,11 +1724,17 @@ service cloud.firestore {
             updateHeaderStudentBadge();
             if (!pledgeCompleted || !currentStudentRoom || !currentStudentName) return;
 
+            const normalizedRoom = normalizeRoomCode(currentStudentRoom);
             const now = Date.now();
             const payload = {
                 uid: studentUid,
-                roomCode: currentStudentRoom,
+                authUid: fbCurrentUser ? fbCurrentUser.uid : '',
+                roomCode: normalizedRoom,
+                studentNumber: currentStudentNumber,
+                rawStudentName: currentStudentRawName,
                 studentName: currentStudentName,
+                sessionDate: (studentProfile && studentProfile.sessionDate) ? studentProfile.sessionDate : getTodayDateString(),
+                sessionId: (studentProfile && studentProfile.sessionId) ? studentProfile.sessionId : '',
                 activityId: currentActivityId,
                 activityTitle: currentActivityTitle,
                 activityType: currentActivityType,
@@ -1573,10 +1749,13 @@ service cloud.firestore {
             saveLocalSessionRecord(studentUid, payload);
             refreshAllRealtimeViews();
 
-            if (fbConnected && fbDb) {
+            if (fbDb) {
                 try {
-                    const { sessionsCol } = getFirestorePaths();
-                    await setDoc(doc(sessionsCol, studentUid), payload, { merge: true });
+                    const user = fbCurrentUser || await authReadyPromise;
+                    if (user && fbConnected) {
+                        const { sessionsCol } = getFirestorePaths();
+                        await setDoc(doc(sessionsCol, studentUid), payload, { merge: true });
+                    }
                 } catch (e) {}
             }
         }
@@ -1584,10 +1763,10 @@ service cloud.firestore {
         function updateHeaderStudentBadge() {
             const label = document.getElementById('header-student-label');
             if (!label) return;
-            if (currentStudentRoom && currentStudentName) {
+            if (pledgeCompleted && currentStudentRoom && currentStudentName) {
                 label.textContent = `방 ${currentStudentRoom} · ${currentStudentName}`;
             } else {
-                label.textContent = '자유시간 약속 확인됨';
+                label.textContent = '입장 대기 중';
             }
         }
 
@@ -1599,15 +1778,18 @@ service cloud.firestore {
         }
 
         function getFilteredSessionsForTeacher() {
-            const targetRoom = (teacherRoomCode || '').trim().toUpperCase();
+            const targetRoom = normalizeRoomCode(teacherRoomCode);
             const all = Array.from(liveSessionsMap.values()).filter(s => s && s.studentName);
             const list = teacherViewAllRooms
                 ? all
-                : all.filter(s => (s.roomCode || '').toUpperCase() === targetRoom);
+                : all.filter(s => normalizeRoomCode(s.roomCode) === targetRoom);
             return list.sort((a, b) => {
                 const aAlert = a.presenceState === 'departed' ? 2 : (a.departureCount > 0 ? 1 : 0);
                 const bAlert = b.presenceState === 'departed' ? 2 : (b.departureCount > 0 ? 1 : 0);
                 if (bAlert !== aAlert) return bAlert - aAlert;
+                const aNum = parseInt(a.studentNumber, 10);
+                const bNum = parseInt(b.studentNumber, 10);
+                if (!isNaN(aNum) && !isNaN(bNum) && aNum !== bNum) return aNum - bNum;
                 return (b.lastSeen || 0) - (a.lastSeen || 0);
             });
         }
@@ -1618,13 +1800,13 @@ service cloud.firestore {
             const sessions = getFilteredSessionsForTeacher();
             if (liveCountEl) liveCountEl.textContent = `${sessions.length}명`;
 
-            const activeRoom = (currentStudentRoom || teacherRoomCode || '').trim().toUpperCase();
-            const parties = Array.from(livePartiesMap.values()).filter(p => (p.roomCode || '').toUpperCase() === activeRoom);
+            const activeRoom = normalizeRoomCode(currentStudentRoom || teacherRoomCode);
+            const parties = Array.from(livePartiesMap.values()).filter(p => normalizeRoomCode(p.roomCode) === activeRoom);
             if (partyCountEl) partyCountEl.textContent = `${parties.length}건`;
         }
 
         // ==========================================
-        // 2. 학생 화면 이탈 감지 (Visibility & Blur)
+        // 2. 학생 화면 이탈 감지 및 모바일 백그라운드 복귀 Heartbeat
         // ==========================================
         function formatClockTime(ts) {
             if (!ts) return '-';
@@ -1635,44 +1817,92 @@ service cloud.firestore {
             return `${hh}:${mm}:${ss}`;
         }
 
+        function handleStudentReturnToForeground() {
+            if (pendingDepartureTimer) {
+                clearTimeout(pendingDepartureTimer);
+                pendingDepartureTimer = null;
+            }
+            if (!pledgeCompleted) return;
+
+            if (presenceState === 'departed') {
+                presenceState = 'returned_after_departure';
+                const banner = document.getElementById('departure-warning-banner');
+                const detail = document.getElementById('departure-warning-detail');
+                if (banner && detail) {
+                    detail.textContent = `이탈 횟수: 총 ${departureCount}회 · 마지막 이탈 시각: ${formatClockTime(lastDepartureAt)} (${lastDepartureFrom})`;
+                    banner.classList.remove('hidden');
+                }
+            } else if (presenceState === 'approved_external') {
+                approvedExternalUntil = 0;
+                presenceState = 'active';
+                currentActivityId = 'menu';
+                currentActivityTitle = '메뉴판 둘러보기';
+                currentActivityType = 'browsing';
+            }
+
+            syncStudentActivity(currentActivityId, currentActivityTitle, currentActivityType);
+        }
+
         function setupVisibilityTracking() {
+            window.addEventListener('beforeunload', () => {
+                isPageUnloading = true;
+                if (pendingDepartureTimer) {
+                    clearTimeout(pendingDepartureTimer);
+                    pendingDepartureTimer = null;
+                }
+            });
+
+            window.addEventListener('pagehide', () => {
+                isPageUnloading = true;
+                if (pendingDepartureTimer) {
+                    clearTimeout(pendingDepartureTimer);
+                    pendingDepartureTimer = null;
+                }
+            });
+
             document.addEventListener('visibilitychange', () => {
                 if (!pledgeCompleted || isTeacherUnlocked()) return;
 
                 if (document.visibilityState === 'hidden') {
-                    // 승인된 외부 활동 사이트로 막 이동한 직후(30분 이내)라면 정상 활동으로 간주
                     if (presenceState === 'approved_external' && Date.now() < approvedExternalUntil) {
                         return;
                     }
-                    departureCount += 1;
-                    lastDepartureAt = Date.now();
-                    lastDepartureFrom = currentActivityTitle || '메뉴판 화면';
-                    presenceState = 'departed';
-                    syncStudentActivity(currentActivityId, currentActivityTitle, currentActivityType);
-                } else if (document.visibilityState === 'visible') {
-                    if (presenceState === 'departed') {
-                        presenceState = 'returned_after_departure';
-                        const banner = document.getElementById('departure-warning-banner');
-                        const detail = document.getElementById('departure-warning-detail');
-                        if (banner && detail) {
-                            detail.textContent = `이탈 횟수: 총 ${departureCount}회 · 마지막 이탈 시각: ${formatClockTime(lastDepartureAt)} (${lastDepartureFrom})`;
-                            banner.classList.remove('hidden');
-                        }
+                    if (pendingDepartureTimer) clearTimeout(pendingDepartureTimer);
+                    pendingDepartureTimer = setTimeout(() => {
+                        pendingDepartureTimer = null;
+                        if (isPageUnloading || document.visibilityState !== 'hidden') return;
+                        departureCount += 1;
+                        lastDepartureAt = Date.now();
+                        lastDepartureFrom = currentActivityTitle || '메뉴판 화면';
+                        presenceState = 'departed';
                         syncStudentActivity(currentActivityId, currentActivityTitle, currentActivityType);
-                    } else if (presenceState === 'approved_external') {
-                        approvedExternalUntil = 0;
-                        presenceState = 'active';
-                        syncStudentActivity('menu', '메뉴판 둘러보기', 'browsing');
-                    }
+                    }, 1500);
+                } else if (document.visibilityState === 'visible') {
+                    isPageUnloading = false;
+                    handleStudentReturnToForeground();
                 }
             });
 
-            // 20초마다 접속 생존 신호(Heartbeat) 전송
+            window.addEventListener('pageshow', () => {
+                isPageUnloading = false;
+                handleStudentReturnToForeground();
+            });
+            window.addEventListener('focus', () => {
+                if (document.visibilityState === 'visible') {
+                    handleStudentReturnToForeground();
+                }
+            });
+            window.addEventListener('online', () => {
+                if (pledgeCompleted) {
+                    syncStudentActivity(currentActivityId, currentActivityTitle, currentActivityType);
+                }
+            });
+
             setInterval(() => {
                 if (pledgeCompleted && document.visibilityState === 'visible') {
                     syncStudentActivity(currentActivityId, currentActivityTitle, currentActivityType);
                 }
-            }, 20000);
+            }, 10000);
         }
 
         window.dismissDepartureBanner = function () {
@@ -1763,7 +1993,8 @@ service cloud.firestore {
             const input = document.getElementById('teacher-pin-input');
             const errEl = document.getElementById('teacher-pin-error');
             const card = document.getElementById('teacher-pin-card');
-            const remember = document.getElementById('teacher-pin-remember')?.checked;
+            const rememberEl = document.getElementById('teacher-pin-remember');
+            const remember = rememberEl ? rememberEl.checked : false;
 
             const entered = (input ? input.value : '').trim();
             if (entered === teacherPinCode) {
@@ -1803,7 +2034,12 @@ service cloud.firestore {
             const msg = document.getElementById('teacher-pin-save-msg');
             const val = (input ? input.value : '').replace(/\D/g, '').trim();
             if (!/^\d{4}$/.test(val)) {
-                alert('새 비밀번호는 숫자 4자리로 입력해 주세요.');
+                if (msg) {
+                    msg.textContent = '❌ 숫자 4자리를 입력하세요';
+                    msg.className = 'text-xs font-bold text-rose-600';
+                    msg.classList.remove('hidden');
+                    setTimeout(() => msg.classList.add('hidden'), 2500);
+                }
                 return;
             }
             teacherPinCode = val;
@@ -1812,6 +2048,7 @@ service cloud.firestore {
 
             if (fbConnected && fbDb) {
                 try {
+                    await authReadyPromise;
                     const { settingsDoc } = getFirestorePaths();
                     await setDoc(settingsDoc, { pin: val, updatedAt: Date.now() }, { merge: true });
                 } catch (e) {}
@@ -1819,6 +2056,8 @@ service cloud.firestore {
 
             if (input) input.value = '';
             if (msg) {
+                msg.textContent = '✓ 변경됨!';
+                msg.className = 'text-xs font-bold text-emerald-700';
                 msg.classList.remove('hidden');
                 setTimeout(() => msg.classList.add('hidden'), 2500);
             }
@@ -1846,11 +2085,12 @@ service cloud.firestore {
 
         window.applyTeacherRoomCode = function () {
             const roomInput = document.getElementById('teacher-room-input');
-            const val = (roomInput ? roomInput.value : '').trim().toUpperCase();
+            const val = normalizeRoomCode(roomInput ? roomInput.value : '');
             if (!val) return;
             teacherRoomCode = val;
             teacherViewAllRooms = false;
             localStorage.setItem(TEACHER_ROOM_KEY, teacherRoomCode);
+            if (roomInput) roomInput.value = teacherRoomCode;
             updateAllRoomsButtonUI();
             refreshAllRealtimeViews();
         };
@@ -1873,7 +2113,7 @@ service cloud.firestore {
         };
 
         window.selectDetectedRoom = function (room) {
-            teacherRoomCode = room;
+            teacherRoomCode = normalizeRoomCode(room);
             teacherViewAllRooms = false;
             localStorage.setItem(TEACHER_ROOM_KEY, teacherRoomCode);
             const roomInput = document.getElementById('teacher-room-input');
@@ -1913,11 +2153,10 @@ service cloud.firestore {
             const body = document.getElementById('live-monitor-body');
             if (!body) return;
 
-            // 감지된 방 코드 표시줄 업데이트
             const roomCounts = new Map();
             liveSessionsMap.forEach(s => {
                 if (!s || !s.roomCode) return;
-                const r = s.roomCode.toUpperCase();
+                const r = normalizeRoomCode(s.roomCode);
                 roomCounts.set(r, (roomCounts.get(r) || 0) + 1);
             });
             const roomsBar = document.getElementById('detected-rooms-bar');
@@ -1926,7 +2165,7 @@ service cloud.firestore {
                 if (roomCounts.size > 0) {
                     roomsBar.classList.remove('hidden');
                     roomsPills.innerHTML = Array.from(roomCounts.entries()).map(([r, cnt]) => {
-                        const isCur = !teacherViewAllRooms && r === teacherRoomCode;
+                        const isCur = !teacherViewAllRooms && r === normalizeRoomCode(teacherRoomCode);
                         return `<button type="button" onclick="selectDetectedRoom('${escapeHtml(r)}')" class="px-2.5 py-1 rounded-lg font-mono font-extrabold text-xs transition ${
                             isCur ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white text-indigo-800 border border-indigo-200 hover:bg-indigo-100'
                         }">${escapeHtml(r)} (${cnt}명)</button>`;
@@ -1940,7 +2179,6 @@ service cloud.firestore {
             const alertStudents = sessions.filter(s => s.presenceState === 'departed' || (s.departureCount || 0) > 0);
             const activeStudents = sessions.filter(s => s.presenceState !== 'departed');
 
-            // 가장 많이 하는 활동 계산
             const actCounts = new Map();
             sessions.forEach(s => {
                 const title = s.activityTitle || '메뉴판 둘러보기';
@@ -1955,7 +2193,6 @@ service cloud.firestore {
                 }
             });
 
-            // KPI 업데이트
             const totalLabel = document.getElementById('mon-total-label');
             if (totalLabel) totalLabel.textContent = teacherViewAllRooms ? '전체 방 접속 인원' : `방 ${teacherRoomCode} 접속 인원`;
             const totalEl = document.getElementById('mon-total-count');
@@ -2044,6 +2281,9 @@ service cloud.firestore {
                         const isDepartedNow = s.presenceState === 'departed';
                         const hasDepartureHistory = (s.departureCount || 0) > 0;
                         const isExternal = s.presenceState === 'approved_external';
+                        const secAgo = s.lastSeen ? Math.max(0, Math.floor((Date.now() - s.lastSeen) / 1000)) : 999;
+                        const isOnlineRecent = secAgo <= 35;
+
                         const cardBorder = isDepartedNow
                             ? 'bg-rose-50 border-2 border-rose-400 shadow-sm'
                             : hasDepartureHistory
@@ -2056,7 +2296,9 @@ service cloud.firestore {
                                 ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-extrabold">⚠️ 이탈 ${s.departureCount}회 기록</span>`
                                 : isExternal
                                     ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-bold">🌐 외부 활동 중</span>`
-                                    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">● 정상 이용 중</span>`;
+                                    : isOnlineRecent
+                                        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">● 실시간 접속중</span>`
+                                        : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200 text-[11px] font-bold">○ 대기 (${secAgo}초 전)</span>`;
 
                         return `
                             <div class="p-3.5 rounded-2xl ${cardBorder} flex flex-col justify-between gap-2.5">
@@ -2070,7 +2312,7 @@ service cloud.firestore {
                                     </div>
                                     <div class="mt-2 px-2.5 py-2 rounded-xl bg-slate-100/80 text-xs font-bold text-slate-800 flex items-center justify-between gap-2">
                                         <span class="truncate">🎮 ${escapeHtml(s.activityTitle || '메뉴판 둘러보기')}</span>
-                                        <span class="text-[10px] font-mono text-slate-400 shrink-0">${formatClockTime(s.lastSeen)}</span>
+                                        <span class="text-[10px] font-mono text-slate-500 shrink-0">${formatClockTime(s.lastSeen)}</span>
                                     </div>
                                     ${hasDepartureHistory ? `
                                         <p class="text-[11px] text-rose-700 font-bold mt-1.5">
@@ -2112,6 +2354,7 @@ service cloud.firestore {
 
             if (fbConnected && fbDb) {
                 try {
+                    await authReadyPromise;
                     const { sessionsCol } = getFirestorePaths();
                     await setDoc(doc(sessionsCol, uid), updated, { merge: true });
                 } catch (e) {}
@@ -2125,6 +2368,7 @@ service cloud.firestore {
 
             if (fbConnected && fbDb) {
                 try {
+                    await authReadyPromise;
                     const { sessionsCol } = getFirestorePaths();
                     await deleteDoc(doc(sessionsCol, uid));
                 } catch (e) {}
@@ -2132,9 +2376,9 @@ service cloud.firestore {
         };
 
         window.handleClearSessionsClick = async function () {
-            const targetRoom = (teacherRoomCode || '').trim().toUpperCase();
+            const targetRoom = normalizeRoomCode(teacherRoomCode);
             const toDelete = Array.from(liveSessionsMap.entries())
-                .filter(([, s]) => teacherViewAllRooms || (s.roomCode || '').toUpperCase() === targetRoom)
+                .filter(([, s]) => teacherViewAllRooms || normalizeRoomCode(s.roomCode) === targetRoom)
                 .map(([id]) => id);
 
             for (const id of toDelete) {
@@ -2142,6 +2386,7 @@ service cloud.firestore {
                 saveLocalSessionRecord(id, null);
                 if (fbConnected && fbDb) {
                     try {
+                        await authReadyPromise;
                         const { sessionsCol } = getFirestorePaths();
                         await deleteDoc(doc(sessionsCol, id));
                     } catch (e) {}
@@ -2186,7 +2431,8 @@ service cloud.firestore {
                 return JSON.parse(text);
             } catch (e) {}
             const extract = (key) => {
-                const m = text.match(new RegExp(`${key}\\s*:\\s*["'\`]([^"'\`]+)["'\`]`));
+                const pattern = new RegExp(key + '\\s*:\\s*["\'`]([^"\'`]+)["\'`]');
+                const m = text.match(pattern);
                 return m ? m[1].trim() : '';
             };
             const apiKey = extract('apiKey');
@@ -2259,7 +2505,7 @@ service cloud.firestore {
 
         function updatePartyUI() {
             const roomLabel = document.getElementById('party-modal-room-label');
-            const activeRoom = (currentStudentRoom || teacherRoomCode || '-').toUpperCase();
+            const activeRoom = normalizeRoomCode(currentStudentRoom || teacherRoomCode) || '-';
             if (roomLabel) roomLabel.textContent = activeRoom;
             renderPartyRoomsList();
             renderLivePartyBanner();
@@ -2333,7 +2579,7 @@ service cloud.firestore {
 
         window.handleCreatePartyRoom = async function (e) {
             e.preventDefault();
-            const activeRoom = (currentStudentRoom || teacherRoomCode || '').trim().toUpperCase();
+            const activeRoom = normalizeRoomCode(currentStudentRoom || teacherRoomCode);
             const hostName = currentStudentName || '선생님';
             if (!activeRoom) {
                 openPledgeModal(false);
@@ -2365,6 +2611,7 @@ service cloud.firestore {
 
             if (fbConnected && fbDb) {
                 try {
+                    await authReadyPromise;
                     const { partiesCol } = getFirestorePaths();
                     await setDoc(doc(partiesCol, partyId), partyObj);
                 } catch (err) {}
@@ -2387,6 +2634,7 @@ service cloud.firestore {
 
             if (fbConnected && fbDb) {
                 try {
+                    await authReadyPromise;
                     const { partiesCol } = getFirestorePaths();
                     await setDoc(doc(partiesCol, partyId), updated, { merge: true });
                 } catch (err) {}
@@ -2408,6 +2656,7 @@ service cloud.firestore {
 
             if (fbConnected && fbDb) {
                 try {
+                    await authReadyPromise;
                     const { partiesCol } = getFirestorePaths();
                     await setDoc(doc(partiesCol, partyId), updated, { merge: true });
                 } catch (err) {}
@@ -2421,6 +2670,7 @@ service cloud.firestore {
 
             if (fbConnected && fbDb) {
                 try {
+                    await authReadyPromise;
                     const { partiesCol } = getFirestorePaths();
                     await deleteDoc(doc(partiesCol, partyId));
                 } catch (err) {}
@@ -2439,6 +2689,7 @@ service cloud.firestore {
 
             if (fbConnected && fbDb) {
                 try {
+                    await authReadyPromise;
                     const { partiesCol } = getFirestorePaths();
                     await setDoc(doc(partiesCol, partyId), updated, { merge: true });
                 } catch (err) {}
@@ -2451,9 +2702,9 @@ service cloud.firestore {
         };
 
         window.handleClearAllPartiesClick = async function () {
-            const activeRoom = (currentStudentRoom || teacherRoomCode || '').trim().toUpperCase();
+            const activeRoom = normalizeRoomCode(currentStudentRoom || teacherRoomCode);
             const toDelete = Array.from(livePartiesMap.entries())
-                .filter(([, p]) => (p.roomCode || '').toUpperCase() === activeRoom)
+                .filter(([, p]) => normalizeRoomCode(p.roomCode) === activeRoom)
                 .map(([id]) => id);
             for (const id of toDelete) {
                 await deletePartyRoom(id);
@@ -2461,9 +2712,9 @@ service cloud.firestore {
         };
 
         function getActiveRoomParties() {
-            const activeRoom = (currentStudentRoom || teacherRoomCode || '').trim().toUpperCase();
+            const activeRoom = normalizeRoomCode(currentStudentRoom || teacherRoomCode);
             return Array.from(livePartiesMap.values())
-                .filter(p => p && (p.roomCode || '').toUpperCase() === activeRoom)
+                .filter(p => p && normalizeRoomCode(p.roomCode) === activeRoom)
                 .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         }
 
@@ -2592,7 +2843,6 @@ service cloud.firestore {
         // 4. 기본 25개 활동 데이터 및 전용 일러스트 아이콘
         // ==========================================
         const DEFAULT_MENUS = [
-            // --- [기본 메뉴 14개] ---
             {
                 id: 'stair',
                 title: '지식의 계단',
@@ -2903,8 +3153,6 @@ service cloud.firestore {
                 visible: true,
                 isDefault: true
             },
-
-            // --- [추천 활동 & 자체 내장 미니게임 11개] ---
             {
                 id: 'quickdraw',
                 title: '퀵, 드로우!',
@@ -3221,244 +3469,229 @@ service cloud.firestore {
                         <path d="M18 38L40 19L62 38H18Z" fill="#EC4899" stroke="#BE185D" stroke-width="2.5" stroke-linejoin="round"/>
                         <rect x="23" y="38" width="34" height="24" rx="4" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
                         <rect x="35" y="46" width="10" height="16" rx="5" fill="#92400E"/>
-                        <circle cx="30" cy="45" r="3" fill="#F43F5E"/>
-                        <circle cx="50" cy="45" r="3" fill="#38BDF8"/>
+                        <circle cx="40" cy="30" r="4" fill="#FFFFFF" stroke="#DB2777" stroke-width="2"/>
+                        <circle cx="28" cy="46" r="3" fill="#F472B6"/>
+                        <circle cx="52" cy="46" r="3" fill="#38BDF8"/>
                     </svg>`;
                 case 'pumpkinmansion':
                 case 'halloween':
                     return `
                     <svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-13 sm:h-13" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <rect width="80" height="80" rx="18" fill="#FFEDD5"/>
-                        <path d="M40 21C40 16 44 14 47 15" stroke="#15803D" stroke-width="3.5" stroke-linecap="round"/>
-                        <ellipse cx="31" cy="42" rx="12" ry="18" fill="#EA580C"/>
-                        <ellipse cx="49" cy="42" rx="12" ry="18" fill="#EA580C"/>
-                        <ellipse cx="40" cy="42" rx="11" ry="19" fill="#F97316" stroke="#C2410C" stroke-width="2"/>
-                        <path d="M31 38L35 35L37 39H31Z" fill="#FEF08A"/>
-                        <path d="M49 38L45 35L43 39H49Z" fill="#FEF08A"/>
-                        <path d="M31 47C34 51 46 51 49 47L46 51L43 49L40 52L37 49L34 51L31 47Z" fill="#FEF08A"/>
+                        <path d="M40 20C40 16 44 14 47 15" stroke="#15803D" stroke-width="3.5" stroke-linecap="round"/>
+                        <ellipse cx="40" cy="43" rx="21" ry="17" fill="#F97316" stroke="#C2410C" stroke-width="2.5"/>
+                        <ellipse cx="40" cy="43" rx="11" ry="17" stroke="#EA580C" stroke-width="2"/>
+                        <path d="M31 39L35 35L37 40H31Z" fill="#FEF08A"/>
+                        <path d="M49 39L45 35L43 40H49Z" fill="#FEF08A"/>
+                        <path d="M30 48L34 51L38 48L42 51L46 48L50 51" stroke="#FEF08A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>`;
                 case 'pixelart':
                     return `
                     <svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-13 sm:h-13" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <rect width="80" height="80" rx="18" fill="#FFE4E6"/>
-                        <rect x="18" y="18" width="44" height="44" rx="8" fill="#FFFFFF" stroke="#FDA4AF" stroke-width="2"/>
-                        <rect x="26" y="26" width="8" height="8" fill="#F43F5E"/>
-                        <rect x="46" y="26" width="8" height="8" fill="#F43F5E"/>
-                        <rect x="22" y="34" width="36" height="8" fill="#FB7185"/>
-                        <rect x="26" y="42" width="28" height="8" fill="#F43F5E"/>
-                        <rect x="34" y="50" width="12" height="6" fill="#E11D48"/>
+                        <rect x="20" y="20" width="10" height="10" fill="#F43F5E"/>
+                        <rect x="30" y="20" width="10" height="10" fill="#FB7185"/>
+                        <rect x="40" y="20" width="10" height="10" fill="#FB7185"/>
+                        <rect x="50" y="20" width="10" height="10" fill="#F43F5E"/>
+                        <rect x="20" y="30" width="10" height="10" fill="#FB7185"/>
+                        <rect x="30" y="30" width="10" height="10" fill="#FACC15"/>
+                        <rect x="40" y="30" width="10" height="10" fill="#FACC15"/>
+                        <rect x="50" y="30" width="10" height="10" fill="#FB7185"/>
+                        <rect x="20" y="40" width="10" height="10" fill="#38BDF8"/>
+                        <rect x="30" y="40" width="10" height="10" fill="#0EA5E9"/>
+                        <rect x="40" y="40" width="10" height="10" fill="#0EA5E9"/>
+                        <rect x="50" y="40" width="10" height="10" fill="#38BDF8"/>
+                        <rect x="30" y="50" width="10" height="10" fill="#10B981"/>
+                        <rect x="40" y="50" width="10" height="10" fill="#10B981"/>
                     </svg>`;
                 case 'bodydraw':
                     return `
                     <svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-13 sm:h-13" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <rect width="80" height="80" rx="18" fill="#FEF3C7"/>
-                        <circle cx="40" cy="24" r="7" fill="#F59E0B"/>
-                        <path d="M23 36C29 33 51 33 57 36" stroke="#D97706" stroke-width="5" stroke-linecap="round"/>
-                        <path d="M40 33V48L31 61M40 48L49 61" stroke="#D97706" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M18 25C22 18 30 16 33 17" stroke="#EC4899" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="3 3"/>
-                        <circle cx="60" cy="24" r="3" fill="#3B82F6"/>
+                        <circle cx="40" cy="24" r="7" fill="#F59E0B" stroke="#B45309" stroke-width="2.5"/>
+                        <path d="M22 33L40 38L58 31" stroke="#EA580C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M40 38V51" stroke="#EA580C" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M40 51L28 63M40 51L53 62" stroke="#EA580C" stroke-width="4" stroke-linecap="round"/>
+                        <circle cx="20" cy="31" r="3" fill="#EF4444"/>
+                        <circle cx="60" cy="29" r="3" fill="#3B82F6"/>
                     </svg>`;
                 case 'blockplay':
                     return `
                     <svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-13 sm:h-13" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <rect width="80" height="80" rx="18" fill="#E0F2FE"/>
-                        <rect x="28" y="18" width="24" height="18" rx="4" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/>
-                        <rect x="32" y="14" width="6" height="4" rx="1.5" fill="#EAB308"/>
-                        <rect x="42" y="14" width="6" height="4" rx="1.5" fill="#EAB308"/>
-                        <rect x="18" y="38" width="22" height="22" rx="4" fill="#3B82F6" stroke="#1D4ED8" stroke-width="2"/>
-                        <rect x="40" y="38" width="22" height="22" rx="4" fill="#F43F5E" stroke="#BE123C" stroke-width="2"/>
+                        <polygon points="40,18 60,29 40,40 20,29" fill="#38BDF8" stroke="#0284C7" stroke-width="2" stroke-linejoin="round"/>
+                        <polygon points="20,29 40,40 40,62 20,51" fill="#0EA5E9" stroke="#0284C7" stroke-width="2" stroke-linejoin="round"/>
+                        <polygon points="60,29 40,40 40,62 60,51" fill="#0369A1" stroke="#0284C7" stroke-width="2" stroke-linejoin="round"/>
                     </svg>`;
                 case 'farmgame':
                     return `
                     <svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-13 sm:h-13" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect width="80" height="80" rx="18" fill="#D1FAE5"/>
-                        <path d="M16 56C24 51 56 51 64 56V62C64 64.2 62.2 66 60 66H20C17.8 66 16 64.2 16 62V56Z" fill="#92400E"/>
-                        <path d="M40 53V34" stroke="#16A34A" stroke-width="4" stroke-linecap="round"/>
-                        <path d="M40 38C30 38 25 31 27 24C34 24 40 29 40 38Z" fill="#22C55E" stroke="#15803D" stroke-width="2"/>
-                        <path d="M40 34C50 34 55 27 53 20C46 20 40 25 40 34Z" fill="#4ADE80" stroke="#15803D" stroke-width="2"/>
-                        <circle cx="58" cy="22" r="5" fill="#FACC15"/>
+                        <rect width="80" height="80" rx="18" fill="#DCFCE7"/>
+                        <rect x="18" y="46" width="44" height="16" rx="6" fill="#92400E"/>
+                        <path d="M40 46V28" stroke="#16A34A" stroke-width="3.5" stroke-linecap="round"/>
+                        <path d="M40 36C33 36 29 31 29 27C35 27 40 31 40 36Z" fill="#22C55E"/>
+                        <path d="M40 33C47 33 51 28 51 24C45 24 40 28 40 33Z" fill="#4ADE80"/>
+                        <circle cx="40" cy="23" r="5" fill="#FACC15" stroke="#EA580C" stroke-width="2"/>
                     </svg>`;
                 case 'baseballrhythm':
                     return `
                     <svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-13 sm:h-13" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <rect width="80" height="80" rx="18" fill="#DBEAFE"/>
-                        <circle cx="38" cy="43" r="19" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2.5"/>
-                        <path d="M27 28C32 35 32 51 27 58" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="3 3"/>
-                        <path d="M49 28C44 35 44 51 49 58" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="3 3"/>
-                        <circle cx="57" cy="26" r="4.5" fill="#2563EB"/>
-                        <path d="M60.5 26V15L66 17.5" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="36" cy="42" r="17" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2.5"/>
+                        <path d="M26 30C31 36 31 48 26 54" stroke="#EF4444" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 3"/>
+                        <path d="M46 30C41 36 41 48 46 54" stroke="#EF4444" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 3"/>
+                        <path d="M55 24V38" stroke="#2563EB" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M55 24L64 21V27L55 30" fill="#3B82F6"/>
+                        <circle cx="52" cy="39" r="3.5" fill="#2563EB"/>
                     </svg>`;
                 case 'quickdraw':
                     return `
                     <svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-13 sm:h-13" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect width="80" height="80" rx="18" fill="#FEF9C3"/>
-                        <path d="M22 54L50 26L58 34L30 62H22V54Z" fill="#FACC15" stroke="#CA8A04" stroke-width="2.5" stroke-linejoin="round"/>
-                        <path d="M46 30L54 38" stroke="#CA8A04" stroke-width="2.5"/>
-                        <path d="M22 62C34 64 46 54 58 58" stroke="#3B82F6" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 4"/>
-                        <circle cx="28" cy="26" r="6" fill="#F97316"/>
-                        <path d="M28 23V26L30 28" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+                        <rect width="80" height="80" rx="18" fill="#FEF3C7"/>
+                        <path d="M22 56L28 44L49 23L57 31L36 52L22 56Z" fill="#FBBF24" stroke="#B45309" stroke-width="2.5" stroke-linejoin="round"/>
+                        <path d="M45 27L53 35" stroke="#B45309" stroke-width="2.5"/>
+                        <path d="M22 58H58" stroke="#D97706" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 4"/>
                     </svg>`;
                 case 'musiclab':
                     return `
                     <svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-13 sm:h-13" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <rect width="80" height="80" rx="18" fill="#FFE4E6"/>
-                        <rect x="18" y="42" width="8" height="18" rx="4" fill="#F43F5E"/>
-                        <rect x="30" y="28" width="8" height="32" rx="4" fill="#F59E0B"/>
-                        <rect x="42" y="20" width="8" height="40" rx="4" fill="#10B981"/>
-                        <rect x="54" y="34" width="8" height="26" rx="4" fill="#6366F1"/>
+                        <rect x="20" y="34" width="7" height="20" rx="3.5" fill="#F43F5E"/>
+                        <rect x="31" y="22" width="7" height="36" rx="3.5" fill="#F59E0B"/>
+                        <rect x="42" y="28" width="7" height="28" rx="3.5" fill="#10B981"/>
+                        <rect x="53" y="19" width="7" height="40" rx="3.5" fill="#3B82F6"/>
                     </svg>`;
                 case 'autodraw':
                     return `
                     <svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-13 sm:h-13" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <rect width="80" height="80" rx="18" fill="#CFFAFE"/>
-                        <path d="M22 56L52 26L58 32L28 62L22 56Z" fill="#06B6D4" stroke="#0E7490" stroke-width="2.5"/>
-                        <path d="M40 16L42 22L48 24L42 26L40 32L38 26L32 24L38 22L40 16Z" fill="#FACC15" stroke="#CA8A04" stroke-width="1.5"/>
-                        <path d="M24 22L25.5 26L29.5 27.5L25.5 29L24 33L22.5 29L18.5 27.5L22.5 26L24 22Z" fill="#F472B6"/>
+                        <path d="M22 56L52 26L58 32L28 62L20 64L22 56Z" fill="#06B6D4" stroke="#0E7490" stroke-width="2.2" stroke-linejoin="round"/>
+                        <path d="M25 22L27 27L32 29L27 31L25 36L23 31L18 29L23 27L25 22Z" fill="#FACC15" stroke="#CA8A04" stroke-width="1.5"/>
+                        <path d="M54 44L55.5 47.5L59 49L55.5 50.5L54 54L52.5 50.5L49 49L52.5 47.5L54 44Z" fill="#FACC15" stroke="#CA8A04" stroke-width="1.5"/>
                     </svg>`;
                 case 'magiccat':
                     return `
                     <svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-13 sm:h-13" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <rect width="80" height="80" rx="18" fill="#EDE9FE"/>
-                        <path d="M26 32L40 14L54 32H26Z" fill="#7C3AED" stroke="#5B21B6" stroke-width="2" stroke-linejoin="round"/>
-                        <ellipse cx="40" cy="32" rx="18" ry="4" fill="#8B5CF6"/>
+                        <path d="M26 34L40 16L54 34H26Z" fill="#7C3AED" stroke="#5B21B6" stroke-width="2.2" stroke-linejoin="round"/>
+                        <rect x="21" y="32" width="38" height="4" rx="2" fill="#FACC15"/>
                         <circle cx="40" cy="48" r="14" fill="#1E293B"/>
-                        <circle cx="35" cy="46" r="2.5" fill="#FACC15"/>
-                        <circle cx="45" cy="46" r="2.5" fill="#FACC15"/>
+                        <circle cx="35" cy="46" r="2.2" fill="#FACC15"/>
+                        <circle cx="45" cy="46" r="2.2" fill="#FACC15"/>
                         <path d="M38 51L40 53L42 51" stroke="#F472B6" stroke-width="2" stroke-linecap="round"/>
-                    </svg>`;
-                case 'puzzle2048':
-                case 'game2048':
-                    return `
-                    <svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-13 sm:h-13" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect width="80" height="80" rx="18" fill="#FFEDD5"/>
-                        <rect x="16" y="16" width="21" height="21" rx="6" fill="#FDBA74"/>
-                        <rect x="43" y="16" width="21" height="21" rx="6" fill="#FB923C"/>
-                        <rect x="16" y="43" width="21" height="21" rx="6" fill="#F97316"/>
-                        <rect x="43" y="43" width="21" height="21" rx="6" fill="#FACC15"/>
-                        <text x="26.5" y="31" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="900" font-family="sans-serif">2</text>
-                        <text x="53.5" y="31" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="900" font-family="sans-serif">4</text>
-                        <text x="26.5" y="58" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="900" font-family="sans-serif">8</text>
-                        <text x="53.5" y="58" text-anchor="middle" fill="#78350F" font-size="11" font-weight="900" font-family="sans-serif">16</text>
                     </svg>`;
                 case 'puzzleparty':
                     return `
                     <svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-13 sm:h-13" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <rect width="80" height="80" rx="18" fill="#E0E7FF"/>
-                        <rect x="18" y="18" width="20" height="20" rx="4" fill="#6366F1"/>
-                        <rect x="42" y="18" width="20" height="20" rx="4" fill="#EC4899"/>
-                        <rect x="18" y="42" width="20" height="20" rx="4" fill="#F59E0B"/>
-                        <rect x="42" y="42" width="20" height="20" rx="4" fill="#10B981"/>
-                        <circle cx="40" cy="28" r="4" fill="#6366F1"/>
-                        <circle cx="28" cy="40" r="4" fill="#6366F1"/>
-                        <circle cx="52" cy="40" r="4" fill="#EC4899"/>
-                        <circle cx="40" cy="52" r="4" fill="#F59E0B"/>
+                        <rect x="20" y="20" width="19" height="19" rx="4" fill="#6366F1"/>
+                        <rect x="41" y="20" width="19" height="19" rx="4" fill="#38BDF8"/>
+                        <rect x="20" y="41" width="19" height="19" rx="4" fill="#F59E0B"/>
+                        <rect x="41" y="41" width="19" height="19" rx="4" fill="#10B981"/>
                     </svg>`;
                 case 'pottery3d':
                     return `
                     <svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-13 sm:h-13" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <rect width="80" height="80" rx="18" fill="#FEF3C7"/>
-                        <path d="M31 20H49L46 27C55 33 56 48 48 58H32C24 48 25 33 34 27L31 20Z" fill="#D97706" stroke="#92400E" stroke-width="2.5" stroke-linejoin="round"/>
-                        <path d="M28 40H52" stroke="#FDE68A" stroke-width="3" stroke-linecap="round"/>
-                        <path d="M29 47H51" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
-                        <ellipse cx="40" cy="61" rx="20" ry="3.5" fill="#78350F"/>
+                        <path d="M31 20H49L47 26C54 31 56 43 50 54H30C24 43 26 31 33 26L31 20Z" fill="#D97706" stroke="#92400E" stroke-width="2.2" stroke-linejoin="round"/>
+                        <path d="M27 38H53M28 45H52" stroke="#FDE68A" stroke-width="2.2" stroke-linecap="round"/>
+                        <rect x="22" y="55" width="36" height="6" rx="3" fill="#78350F"/>
                     </svg>`;
                 case 'typing':
                     return `
                     <svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-13 sm:h-13" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <rect width="80" height="80" rx="18" fill="#E0F2FE"/>
-                        <rect x="14" y="24" width="52" height="34" rx="8" fill="#0284C7" stroke="#0369A1" stroke-width="2"/>
-                        <rect x="20" y="30" width="8" height="7" rx="2" fill="#FFFFFF"/>
-                        <rect x="31" y="30" width="8" height="7" rx="2" fill="#FFFFFF"/>
-                        <rect x="42" y="30" width="8" height="7" rx="2" fill="#FFFFFF"/>
-                        <rect x="53" y="30" width="7" height="7" rx="2" fill="#FACC15"/>
-                        <rect x="24" y="42" width="32" height="8" rx="2.5" fill="#BAE6FD"/>
+                        <rect x="16" y="24" width="48" height="32" rx="7" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.5"/>
+                        <rect x="22" y="30" width="7" height="6" rx="1.5" fill="#38BDF8"/>
+                        <rect x="32" y="30" width="7" height="6" rx="1.5" fill="#38BDF8"/>
+                        <rect x="42" y="30" width="7" height="6" rx="1.5" fill="#38BDF8"/>
+                        <rect x="52" y="30" width="6" height="6" rx="1.5" fill="#38BDF8"/>
+                        <rect x="26" y="42" width="28" height="6" rx="2" fill="#0284C7"/>
+                    </svg>`;
+                case 'puzzle2048':
+                    return `
+                    <svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-13 sm:h-13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="80" height="80" rx="18" fill="#FFEDD5"/>
+                        <rect x="18" y="18" width="20" height="20" rx="5" fill="#FDBA74"/>
+                        <rect x="42" y="18" width="20" height="20" rx="5" fill="#FB923C"/>
+                        <rect x="18" y="42" width="20" height="20" rx="5" fill="#F97316"/>
+                        <rect x="42" y="42" width="20" height="20" rx="5" fill="#EA580C"/>
+                        <text x="28" y="32" text-anchor="middle" fill="#7C2D12" font-size="11" font-weight="900" font-family="sans-serif">2</text>
+                        <text x="52" y="32" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="900" font-family="sans-serif">4</text>
+                        <text x="28" y="56" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="900" font-family="sans-serif">8</text>
+                        <text x="52" y="56" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="900" font-family="sans-serif">16</text>
                     </svg>`;
                 case 'memorygame':
-                case 'memory':
                     return `
                     <svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-13 sm:h-13" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <rect width="80" height="80" rx="18" fill="#FCE7F3"/>
-                        <rect x="16" y="18" width="22" height="30" rx="6" transform="rotate(-8 16 18)" fill="#F472B6" stroke="#DB2777" stroke-width="2"/>
-                        <rect x="38" y="24" width="24" height="34" rx="6" transform="rotate(6 38 24)" fill="#FFFFFF" stroke="#EC4899" stroke-width="2.5"/>
-                        <path d="M49 37C47.5 35 44.5 35.5 44 38C43.5 40.5 49 45 49 45C49 45 54.5 40.5 54 38C53.5 35.5 50.5 35 49 37Z" fill="#F43F5E"/>
+                        <rect x="17" y="21" width="21" height="28" rx="5" fill="#EC4899"/>
+                        <text x="27.5" y="40" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="900" font-family="sans-serif">?</text>
+                        <rect x="42" y="31" width="21" height="28" rx="5" fill="#FFFFFF" stroke="#DB2777" stroke-width="2.5"/>
+                        <path d="M52.5 39L54.3 42.6L58.3 43.2L55.4 46L56.1 50L52.5 48.1L48.9 50L49.6 46L46.7 43.2L50.7 42.6L52.5 39Z" fill="#FACC15" stroke="#CA8A04" stroke-width="1.2"/>
                     </svg>`;
                 case 'sudokugame':
-                case 'sudoku':
                     return `
                     <svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-13 sm:h-13" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <rect width="80" height="80" rx="18" fill="#E0E7FF"/>
-                        <rect x="16" y="16" width="48" height="48" rx="8" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2.5"/>
-                        <path d="M32 16V64M48 16V64M16 32H64M16 48H64" stroke="#818CF8" stroke-width="2"/>
-                        <text x="24" y="28" text-anchor="middle" fill="#4338CA" font-size="11" font-weight="900" font-family="sans-serif">1</text>
-                        <text x="40" y="44" text-anchor="middle" fill="#EC4899" font-size="11" font-weight="900" font-family="sans-serif">5</text>
-                        <text x="56" y="60" text-anchor="middle" fill="#059669" font-size="11" font-weight="900" font-family="sans-serif">9</text>
+                        <rect x="18" y="18" width="44" height="44" rx="6" fill="#FFFFFF" stroke="#4338CA" stroke-width="2.5"/>
+                        <path d="M32.6 18V62M47.3 18V62M18 32.6H62M18 47.3H62" stroke="#818CF8" stroke-width="1.8"/>
+                        <text x="25.3" y="29" text-anchor="middle" fill="#312E81" font-size="10" font-weight="900" font-family="sans-serif">1</text>
+                        <text x="40" y="43.5" text-anchor="middle" fill="#4F46E5" font-size="10" font-weight="900" font-family="sans-serif">5</text>
+                        <text x="54.6" y="58" text-anchor="middle" fill="#312E81" font-size="10" font-weight="900" font-family="sans-serif">9</text>
                     </svg>`;
                 case 'nonogramgame':
-                case 'nonogram':
                     return `
                     <svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-13 sm:h-13" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <rect width="80" height="80" rx="18" fill="#CCFBF1"/>
-                        <rect x="18" y="18" width="44" height="44" rx="8" fill="#FFFFFF" stroke="#0D9488" stroke-width="2.5"/>
-                        <rect x="29" y="22" width="10" height="10" rx="2" fill="#0F766E"/>
-                        <rect x="41" y="22" width="10" height="10" rx="2" fill="#0F766E"/>
-                        <rect x="22" y="34" width="36" height="10" rx="2" fill="#14B8A6"/>
-                        <rect x="29" y="46" width="22" height="10" rx="2" fill="#0F766E"/>
+                        <rect x="20" y="20" width="40" height="40" rx="6" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+                        <rect x="25" y="25" width="9" height="9" rx="1.5" fill="#0D9488"/>
+                        <rect x="46" y="25" width="9" height="9" rx="1.5" fill="#0D9488"/>
+                        <rect x="35.5" y="35.5" width="9" height="9" rx="1.5" fill="#14B8A6"/>
+                        <rect x="25" y="46" width="30" height="9" rx="1.5" fill="#0F766E"/>
                     </svg>`;
                 default:
                     return `
                     <svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-13 sm:h-13" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect width="80" height="80" rx="18" fill="#E0E7FF"/>
-                        <path d="M40 18L46.5 31.2L61 33.3L50.5 43.5L53 58L40 51.2L27 58L29.5 43.5L19 33.3L33.5 31.2L40 18Z" fill="#6366F1" stroke="#4338CA" stroke-width="2" stroke-linejoin="round"/>
+                        <rect width="80" height="80" rx="18" fill="#EEF2FF"/>
+                        <circle cx="40" cy="40" r="18" fill="#6366F1"/>
+                        <path d="M35 32L49 40L35 48V32Z" fill="#FFFFFF"/>
                     </svg>`;
             }
         }
 
-        // ==========================================
-        // 5. 메뉴 상태 관리 · 필터링 · 카드 렌더링
-        // ==========================================
-        const MENUS_STORAGE_KEY = 'tablet_free_time_menus_v7';
+        const STORAGE_KEY = 'tablet_freetime_menus_v6';
         let menus = [];
         let currentCategory = 'all';
-        let currentSearchQuery = '';
+        let currentSearch = '';
+        let currentRandomItem = null;
         let pendingExternalMenu = null;
-        let currentRandomMenu = null;
 
         function loadMenus() {
             try {
-                const raw = localStorage.getItem(MENUS_STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
                     if (Array.isArray(parsed) && parsed.length > 0) {
-                        menus = parsed;
+                        const savedMap = new Map(parsed.map(item => [item.id, item]));
+                        const merged = DEFAULT_MENUS.map(def => {
+                            const prev = savedMap.get(def.id);
+                            return prev ? { ...def, visible: prev.visible } : { ...def };
+                        });
+                        parsed.forEach(item => {
+                            if (!item.isDefault) merged.push(item);
+                        });
+                        menus = merged;
                         return;
                     }
                 }
             } catch (e) {}
             menus = JSON.parse(JSON.stringify(DEFAULT_MENUS));
-            saveMenus();
         }
 
         function saveMenus() {
-            try {
-                localStorage.setItem(MENUS_STORAGE_KEY, JSON.stringify(menus));
-            } catch (e) {}
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(menus));
         }
-
-        window.filterCategory = function (cat) {
-            currentCategory = cat;
-            document.querySelectorAll('.filter-btn').forEach(btn => {
-                const isActive = btn.dataset.cat === cat;
-                btn.className = isActive
-                    ? 'filter-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm transition whitespace-nowrap'
-                    : 'filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/90 transition whitespace-nowrap';
-            });
-            renderMenus();
-        };
-
-        window.handleSearchInput = function (val) {
-            currentSearchQuery = (val || '').trim().toLowerCase();
-            renderMenus();
-        };
 
         function escapeHtml(str) {
             return String(str || '')
@@ -3469,148 +3702,139 @@ service cloud.firestore {
                 .replace(/'/g, '&#39;');
         }
 
+        // ==========================================
+        // 5. 메뉴 카드 그리드 렌더링
+        // ==========================================
         function renderMenus() {
             const grid = document.getElementById('menu-grid');
             const emptyState = document.getElementById('empty-state');
             const countBadge = document.getElementById('active-count-badge');
-            if (!grid) return;
 
-            const filtered = menus.filter(m => {
-                if (m.visible === false) return false;
-                const catMatch = currentCategory === 'all' || (Array.isArray(m.categories) && m.categories.includes(currentCategory));
-                const searchMatch = !currentSearchQuery ||
-                    m.title.toLowerCase().includes(currentSearchQuery) ||
-                    (m.description && m.description.toLowerCase().includes(currentSearchQuery)) ||
-                    (m.badge && m.badge.toLowerCase().includes(currentSearchQuery));
-                return catMatch && searchMatch;
+            const filtered = menus.filter(item => {
+                if (item.visible === false) return false;
+                const matchesCat = currentCategory === 'all' || (Array.isArray(item.categories) && item.categories.includes(currentCategory));
+                const q = currentSearch.trim().toLowerCase();
+                const matchesSearch = !q ||
+                    item.title.toLowerCase().includes(q) ||
+                    item.description.toLowerCase().includes(q) ||
+                    item.badge.toLowerCase().includes(q);
+                return matchesCat && matchesSearch;
             });
 
             if (countBadge) countBadge.textContent = `총 ${filtered.length}개`;
 
             if (filtered.length === 0) {
                 grid.innerHTML = '';
-                if (emptyState) emptyState.classList.remove('hidden');
+                emptyState.classList.remove('hidden');
                 return;
             }
-            if (emptyState) emptyState.classList.add('hidden');
+            emptyState.classList.add('hidden');
 
             grid.innerHTML = filtered.map(m => {
-                const isInternal = (m.url || '').startsWith('internal://') || m.isInternalGame;
-                const isMulti = Array.isArray(m.categories) && m.categories.includes('multi');
                 const theme = m.theme || {
-                    badgeBg: 'bg-slate-50 text-slate-600 border-slate-200/80',
+                    badgeBg: 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
                     btnBg: 'bg-slate-900 hover:bg-indigo-600 text-white',
                     borderHover: 'hover:border-indigo-300'
                 };
-                const warningBanner = m.warningText
-                    ? `<div class="mt-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200/90 text-amber-900 text-xs font-bold leading-snug">
-                        ${escapeHtml(m.warningText)}
-                       </div>`
-                    : '';
+                const isMulti = Array.isArray(m.categories) && m.categories.includes('multi');
 
                 return `
-                    <article onclick="openMenuActivity('${escapeHtml(m.id)}')" class="menu-card cursor-pointer bg-white rounded-2xl p-5 border border-slate-200/90 ${theme.borderHover} shadow-card hover:shadow-card-hover flex flex-col justify-between gap-4">
+                    <article onclick="openMenuActivity('${escapeHtml(m.id)}')" class="menu-card cursor-pointer bg-white rounded-2xl border border-slate-200/90 ${theme.borderHover} p-5 shadow-card hover:shadow-card-hover flex flex-col justify-between">
                         <div>
-                            <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-start justify-between gap-3 mb-3">
                                 <div class="shrink-0 rounded-2xl overflow-hidden border border-slate-100">
-                                    ${getMenuIllustration(m.iconType || m.id)}
+                                    ${getMenuIllustration(m.iconType)}
                                 </div>
-                                <span class="px-2.5 py-1 rounded-lg border text-[11px] font-bold ${theme.badgeBg}">
-                                    ${escapeHtml(m.badge)}
-                                </span>
+                                <div class="flex flex-col items-end gap-1">
+                                    <span class="px-2.5 py-1 rounded-lg border text-[11px] font-bold ${theme.badgeBg}">
+                                        ${escapeHtml(m.badge)}
+                                    </span>
+                                    ${m.isInternalGame ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">⚡ 바로 실행</span>` : ''}
+                                </div>
                             </div>
-                            <h2 class="text-lg font-extrabold text-slate-900 mt-3.5 tracking-tight">
+
+                            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
                                 ${escapeHtml(m.title)}
-                            </h2>
-                            <p class="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">
+                            </h3>
+                            <p class="text-xs sm:text-sm text-slate-500 font-medium mt-1.5 leading-relaxed">
                                 ${escapeHtml(m.description)}
                             </p>
-                            ${warningBanner}
+
+                            ${m.warningText ? `
+                                <div class="mt-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200/90 text-[11px] font-extrabold text-amber-900 leading-snug">
+                                    ${escapeHtml(m.warningText)}
+                                </div>
+                            ` : ''}
                         </div>
 
-                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-1.5">
-                                ${isInternal ? `
-                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
-                                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                                        즉시 실행 · 차단 없음
-                                    </span>
-                                ` : `
-                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-400">
-                                        <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
-                                        소개·사용법 안내
-                                    </span>
-                                `}
-                            </div>
-
-                            <div class="flex items-center gap-1.5">
-                                ${isMulti ? `
-                                    <button type="button" onclick="event.stopPropagation(); openPartyModal('${escapeHtml(m.id)}')" class="px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-extrabold transition">
-                                        🤝 친구 모으기
-                                    </button>
-                                ` : ''}
-                                <button type="button" class="px-3.5 py-2 rounded-xl ${theme.btnBg} text-xs font-extrabold transition">
-                                    시작하기 ▶
+                        <div class="mt-5 pt-3.5 border-t border-slate-100 flex items-center gap-2">
+                            ${isMulti ? `
+                                <button type="button" onclick="event.stopPropagation(); openPartyModal('${escapeHtml(m.id)}')" class="px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-extrabold shrink-0 transition" title="같이 할 친구 모집">
+                                    🤝 친구 모으기
                                 </button>
-                            </div>
+                            ` : ''}
+                            <button type="button" class="w-full py-2.5 px-4 rounded-xl ${theme.btnBg} text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5">
+                                <span>${m.isInternalGame ? '게임 시작하기' : '활동 시작하기'}</span>
+                                <span>▶</span>
+                            </button>
                         </div>
                     </article>
                 `;
             }).join('');
         }
 
-        // ==========================================
-        // 6. 활동 실행 & 외부 웹사이트 접속 전 안내 모달
-        // ==========================================
-        window.openMenuActivity = function (menuId) {
-            const menu = menus.find(m => m.id === menuId);
-            if (!menu) return;
+        window.filterCategory = function (cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                const active = btn.dataset.cat === cat;
+                btn.className = active
+                    ? 'filter-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm transition whitespace-nowrap'
+                    : 'filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/90 transition whitespace-nowrap';
+            });
+            renderMenus();
+        };
 
-            if (menu.url === 'internal://2048' || menu.id === 'puzzle2048') {
-                syncStudentActivity(menu.id, menu.title, 'internal');
-                open2048Modal();
-                return;
-            }
-            if (menu.url === 'internal://memory' || menu.id === 'memorygame') {
-                syncStudentActivity(menu.id, menu.title, 'internal');
-                openMemoryModal();
-                return;
-            }
-            if (menu.url === 'internal://sudoku' || menu.id === 'sudokugame') {
-                syncStudentActivity(menu.id, menu.title, 'internal');
-                openSudokuModal();
-                return;
-            }
-            if (menu.url === 'internal://nonogram' || menu.id === 'nonogramgame') {
-                syncStudentActivity(menu.id, menu.title, 'internal');
-                openNonogramModal();
+        window.handleSearchInput = function (val) {
+            currentSearch = val || '';
+            renderMenus();
+        };
+
+        // ==========================================
+        // 6. 활동 실행 및 외부 사이트 안내 모달
+        // ==========================================
+        window.openMenuActivity = function (id) {
+            const m = menus.find(item => item.id === id);
+            if (!m) return;
+
+            if (m.isInternalGame) {
+                if (m.url === 'internal://2048') open2048Modal();
+                else if (m.url === 'internal://memory') openMemoryModal();
+                else if (m.url === 'internal://sudoku') openSudokuModal();
+                else if (m.url === 'internal://nonogram') openNonogramModal();
                 return;
             }
 
-            pendingExternalMenu = menu;
-            const theme = menu.theme || {
-                badgeBg: 'border-indigo-200 bg-indigo-50 text-indigo-700'
-            };
-            document.getElementById('guide-icon').innerHTML = getMenuIllustration(menu.iconType || menu.id);
+            pendingExternalMenu = m;
+            const theme = m.theme || { badgeBg: 'bg-indigo-50 text-indigo-700 border-indigo-200' };
+
+            document.getElementById('guide-icon').innerHTML = getMenuIllustration(m.iconType);
             const badgeEl = document.getElementById('guide-badge');
-            badgeEl.textContent = menu.badge;
             badgeEl.className = `inline-block px-2.5 py-0.5 rounded-md border text-[11px] font-bold mb-1 ${theme.badgeBg}`;
+            badgeEl.textContent = m.badge;
 
-            document.getElementById('guide-title').textContent = menu.title;
-            document.getElementById('guide-domain').textContent = menu.url;
-            document.getElementById('guide-about').textContent = menu.siteAbout || menu.about || menu.description;
+            document.getElementById('guide-title').textContent = m.title;
+            document.getElementById('guide-domain').textContent = m.url;
+            document.getElementById('guide-about').textContent = m.siteAbout || m.description;
 
             const stepsList = document.getElementById('guide-steps');
-            const rawSteps = Array.isArray(menu.usageSteps) && menu.usageSteps.length > 0
-                ? menu.usageSteps
-                : menu.steps;
-            const steps = Array.isArray(rawSteps) && rawSteps.length > 0
-                ? rawSteps
+            const steps = Array.isArray(m.usageSteps) && m.usageSteps.length > 0
+                ? m.usageSteps
                 : [
-                    '새 창에서 사이트가 열리면 시작(Play) 버튼을 터치합니다.',
-                    '화면을 손가락으로 터치하거나 드래그해 활동을 즐겨보세요.',
-                    '자유시간이 끝나면 탭을 닫고 메뉴판으로 돌아옵니다.'
+                    '아래 [안내를 확인했어요! 사이트 열기] 버튼을 눌러 활동 사이트로 이동합니다.',
+                    '화면의 안내에 따라 바른 자세로 자유시간 활동을 즐겨 주세요.',
+                    '선생님이 정리 신호를 주시면 탭을 닫고 메뉴판 화면으로 돌아옵니다.'
                 ];
+
             stepsList.innerHTML = steps.map((st, i) => `
                 <li class="flex items-start gap-2.5">
                     <span class="w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
@@ -3618,18 +3842,17 @@ service cloud.firestore {
                 </li>
             `).join('');
 
+            const isMulti = Array.isArray(m.categories) && m.categories.includes('multi');
             const multiBox = document.getElementById('guide-multi-recruit-box');
-            if (Array.isArray(menu.categories) && menu.categories.includes('multi')) {
-                multiBox.classList.remove('hidden');
-            } else {
-                multiBox.classList.add('hidden');
+            if (multiBox) {
+                if (isMulti) multiBox.classList.remove('hidden');
+                else multiBox.classList.add('hidden');
             }
 
             const catchExtra = document.getElementById('guide-catchmind-extra');
-            if (menu.isCatchmind || menu.id === 'catchmind') {
-                catchExtra.classList.remove('hidden');
-            } else {
-                catchExtra.classList.add('hidden');
+            if (catchExtra) {
+                if (m.isCatchmind) catchExtra.classList.remove('hidden');
+                else catchExtra.classList.add('hidden');
             }
 
             const modal = document.getElementById('site-guide-modal');
@@ -3641,6 +3864,7 @@ service cloud.firestore {
             const modal = document.getElementById('site-guide-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            pendingExternalMenu = null;
         };
 
         window.confirmSiteGuideEntry = function () {
@@ -3648,29 +3872,66 @@ service cloud.firestore {
             const target = pendingExternalMenu;
             closeSiteGuideModal();
 
-            approvedExternalUntil = Date.now() + 1000 * 60 * 30;
             presenceState = 'approved_external';
+            approvedExternalUntil = Date.now() + 30 * 60 * 1000;
             lastExternalTitle = target.title;
-            syncStudentActivity(target.id, target.title, 'external');
+            syncStudentActivity(target.id, `${target.title} (외부 사이트)`, 'external');
 
             window.open(target.url, '_blank', 'noopener,noreferrer');
         };
 
         // ==========================================
-        // 7. 입장 시 필수 주의사항 & 약속 서약 모달
+        // 7. 입장 시 필수 주의사항 & 약속 서약 모달 (자동 복원 + 내 정보 수정 지원)
         // ==========================================
         const PLEDGE_TARGET = '약속을 지키며 즐겁게 참여하겠습니다';
-        let pledgeCompleted = false;
+        let pledgeCompleted = Boolean(
+            studentProfile &&
+            studentProfile.pledgeAgreed === true &&
+            normalizeRoomCode(studentProfile.roomCode) &&
+            String(studentProfile.studentNumber || '').trim() &&
+            String(studentProfile.studentName || '').trim()
+        );
 
-        window.openPledgeModal = function (isReopen) {
+        function formatDisplayName(numStr, nameStr) {
+            const cleanNum = String(numStr || '').replace(/번/g, '').trim();
+            const cleanName = String(nameStr || '').trim();
+            if (cleanNum && cleanName) return `${cleanNum}번 ${cleanName}`;
+            return cleanName || '';
+        }
+
+        window.openPledgeModal = function (isEditMode) {
+            const titleEl = document.getElementById('pledge-modal-title');
+            const closeBtn = document.getElementById('pledge-close-btn');
+            const resetBar = document.getElementById('pledge-reset-bar');
             const roomInput = document.getElementById('student-room-input');
+            const numInput = document.getElementById('student-number-input');
             const nameInput = document.getElementById('student-name-input');
             const pledgeInput = document.getElementById('pledge-input');
 
-            if (roomInput && currentStudentRoom) roomInput.value = currentStudentRoom;
-            if (nameInput && currentStudentName) nameInput.value = currentStudentName;
-            if (pledgeInput && isReopen && pledgeCompleted) {
-                pledgeInput.value = PLEDGE_TARGET;
+            if (titleEl) {
+                titleEl.textContent = (isEditMode && pledgeCompleted)
+                    ? '내 정보 및 방 코드 수정'
+                    : '태블릿 자유시간 입장 안내';
+            }
+            if (closeBtn) {
+                if (isEditMode && pledgeCompleted) {
+                    closeBtn.classList.remove('hidden');
+                    closeBtn.classList.add('flex');
+                } else {
+                    closeBtn.classList.add('hidden');
+                    closeBtn.classList.remove('flex');
+                }
+            }
+            if (resetBar) {
+                if (isEditMode && pledgeCompleted) resetBar.classList.remove('hidden');
+                else resetBar.classList.add('hidden');
+            }
+
+            if (roomInput) roomInput.value = currentStudentRoom || urlRoomCode || '';
+            if (numInput) numInput.value = currentStudentNumber || '';
+            if (nameInput) nameInput.value = currentStudentRawName || '';
+            if (pledgeInput) {
+                pledgeInput.value = (isEditMode && pledgeCompleted) ? PLEDGE_TARGET : '';
             }
 
             validatePledgeForm();
@@ -3679,8 +3940,57 @@ service cloud.firestore {
             modal.classList.add('flex');
         };
 
+        window.closePledgeModal = function () {
+            if (!pledgeCompleted) return;
+            const modal = document.getElementById('pledge-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.resetStudentProfile = async function () {
+            const prevUid = studentUid;
+            localStorage.removeItem(STUDENT_PROFILE_KEY);
+            localStorage.removeItem(STUDENT_ROOM_KEY);
+            localStorage.removeItem(STUDENT_NAME_KEY);
+
+            liveSessionsMap.delete(prevUid);
+            saveLocalSessionRecord(prevUid, null);
+            if (fbConnected && fbDb) {
+                try {
+                    await authReadyPromise;
+                    const { sessionsCol } = getFirestorePaths();
+                    await deleteDoc(doc(sessionsCol, prevUid));
+                } catch (e) {}
+            }
+
+            currentStudentRoom = urlRoomCode || '';
+            currentStudentNumber = '';
+            currentStudentRawName = '';
+            currentStudentName = '';
+            pledgeCompleted = false;
+            departureCount = 0;
+            presenceState = 'active';
+
+            studentProfile = {
+                studentUid,
+                roomCode: currentStudentRoom,
+                studentNumber: '',
+                studentName: '',
+                displayName: '',
+                pledgeAgreed: false,
+                sessionDate: getTodayDateString(),
+                sessionId: 'sess_' + Date.now().toString(36),
+                agreedAt: 0
+            };
+
+            updateHeaderStudentBadge();
+            refreshAllRealtimeViews();
+            openPledgeModal(false);
+        };
+
         window.validatePledgeForm = function () {
             const roomInput = document.getElementById('student-room-input');
+            const numInput = document.getElementById('student-number-input');
             const nameInput = document.getElementById('student-name-input');
             const pledgeInput = document.getElementById('pledge-input');
             const progressText = document.getElementById('pledge-progress-text');
@@ -3689,9 +3999,11 @@ service cloud.firestore {
             const submitBtn = document.getElementById('pledge-submit-btn');
             const btnText = document.getElementById('pledge-btn-text');
 
-            if (!roomInput || !nameInput || !pledgeInput) return;
+            if (!roomInput || !numInput || !nameInput || !pledgeInput) return;
 
-            const roomVal = roomInput.value.trim().toUpperCase();
+            const roomVal = normalizeRoomCode(roomInput.value);
+            const numVal = numInput.value.replace(/[^0-9]/g, '').trim();
+            if (numInput.value !== numVal) numInput.value = numVal;
             const nameVal = nameInput.value.trim();
             const typed = pledgeInput.value;
 
@@ -3721,55 +4033,75 @@ service cloud.firestore {
             if (!roomVal) {
                 helperMsg.className = 'text-xs text-slate-500 font-medium mt-1.5 min-h-[18px]';
                 helperMsg.textContent = '1) 선생님이 칠판에 안내한 방 코드를 먼저 입력해 주세요.';
+            } else if (!numVal) {
+                helperMsg.className = 'text-xs text-slate-500 font-medium mt-1.5 min-h-[18px]';
+                helperMsg.textContent = '2) 내 출석 번호(숫자만, 예: 5)를 입력해 주세요.';
             } else if (!nameVal) {
                 helperMsg.className = 'text-xs text-slate-500 font-medium mt-1.5 min-h-[18px]';
-                helperMsg.textContent = '2) 내 번호와 이름(예: 5번 김하늘)을 입력해 주세요.';
+                helperMsg.textContent = '3) 내 이름(예: 김하늘)을 입력해 주세요.';
             } else if (typed.length > 0 && !isPrefixValid) {
                 helperMsg.className = 'text-xs text-rose-600 font-bold mt-1.5 min-h-[18px]';
                 helperMsg.textContent = '⚠️ 오타 또는 띄어쓰기가 다른 부분이 있어요! 위 문장과 똑같이 적어주세요.';
             } else if (!isTextMatched) {
                 helperMsg.className = 'text-xs text-indigo-600 font-semibold mt-1.5 min-h-[18px]';
-                helperMsg.textContent = '3) 약속 문장을 끝까지 정확히 입력해 주세요.';
+                helperMsg.textContent = '4) 약속 문장을 끝까지 정확히 입력해 주세요.';
             } else {
                 helperMsg.className = 'text-xs text-emerald-600 font-bold mt-1.5 min-h-[18px]';
-                helperMsg.textContent = '✓ 완벽해요! 아래 버튼을 눌러 자유시간 메뉴판으로 입장하세요.';
+                helperMsg.textContent = '✓ 완벽해요! 저장 후 새로고침해도 자동으로 바로 입장됩니다.';
             }
 
-            const canSubmit = roomVal.length > 0 && nameVal.length > 0 && isTextMatched;
+            const dispName = formatDisplayName(numVal, nameVal);
+            const canSubmit = roomVal.length > 0 && numVal.length > 0 && nameVal.length > 0 && isTextMatched;
             submitBtn.disabled = !canSubmit;
             if (canSubmit) {
                 submitBtn.className = 'w-full py-3.5 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-indigo-200 transition flex items-center justify-center gap-2 cursor-pointer';
-                btnText.textContent = `방 ${roomVal} · ${nameVal} 입장하기 ▶`;
+                btnText.textContent = `방 ${roomVal} · ${dispName} 저장 및 입장하기 ▶`;
             } else {
                 submitBtn.className = 'w-full py-3.5 px-5 rounded-xl bg-slate-200 text-slate-400 font-extrabold text-sm sm:text-base transition flex items-center justify-center gap-2 cursor-not-allowed';
-                btnText.textContent = '방 코드·이름과 약속 문장을 입력해 주세요';
+                btnText.textContent = '방 코드·번호·이름과 약속 문장을 입력해 주세요';
             }
         };
 
         window.submitPledge = async function () {
             const roomInput = document.getElementById('student-room-input');
+            const numInput = document.getElementById('student-number-input');
             const nameInput = document.getElementById('student-name-input');
             const pledgeInput = document.getElementById('pledge-input');
             const section = document.getElementById('pledge-input-section');
 
-            const roomVal = roomInput.value.trim().toUpperCase();
+            const roomVal = normalizeRoomCode(roomInput.value);
+            const numVal = numInput.value.replace(/[^0-9]/g, '').trim();
             const nameVal = nameInput.value.trim();
             const typed = pledgeInput.value;
 
-            if (!roomVal || !nameVal || typed !== PLEDGE_TARGET) {
+            if (!roomVal || !numVal || !nameVal || typed !== PLEDGE_TARGET) {
                 section.classList.remove('animate-shake');
                 void section.offsetWidth;
                 section.classList.add('animate-shake');
                 return;
             }
 
+            const dispName = formatDisplayName(numVal, nameVal);
             currentStudentRoom = roomVal;
-            currentStudentName = nameVal;
+            currentStudentNumber = numVal;
+            currentStudentRawName = nameVal;
+            currentStudentName = dispName;
             teacherRoomCode = roomVal;
             pledgeCompleted = true;
 
-            localStorage.setItem(STUDENT_ROOM_KEY, currentStudentRoom);
-            localStorage.setItem(STUDENT_NAME_KEY, currentStudentName);
+            studentProfile = {
+                studentUid,
+                roomCode: roomVal,
+                studentNumber: numVal,
+                studentName: nameVal,
+                displayName: dispName,
+                pledgeAgreed: true,
+                sessionDate: getTodayDateString(),
+                sessionId: (studentProfile && studentProfile.sessionId) ? studentProfile.sessionId : ('sess_' + Date.now().toString(36)),
+                agreedAt: Date.now()
+            };
+
+            saveStudentProfileToStorage(studentProfile);
             localStorage.setItem(TEACHER_ROOM_KEY, teacherRoomCode);
 
             const modal = document.getElementById('pledge-modal');
@@ -3782,24 +4114,32 @@ service cloud.firestore {
         };
 
         // ==========================================
-        // 8. 방 코드 & QR 코드 모달
+        // 8. 방 코드 & QR 코드 모달 (Firebase 설정도 QR URL에 자동 포함)
         // ==========================================
         let qrZoomed = false;
 
         function buildShareUrlWithRoom() {
+            const cleanRoom = normalizeRoomCode(teacherRoomCode);
+            const resolved = getResolvedFirebaseConfig();
+            const fbcEncoded = (resolved && resolved.config)
+                ? encodeFirebaseConfigToUrlParam(resolved.config)
+                : '';
+
             try {
                 const urlObj = new URL(window.location.href);
                 if (urlObj.protocol.startsWith('http')) {
-                    urlObj.searchParams.set('room', teacherRoomCode);
+                    urlObj.searchParams.set('room', cleanRoom);
+                    if (fbcEncoded) urlObj.searchParams.set('fbc', fbcEncoded);
                     return urlObj.toString();
                 }
             } catch (e) {}
-            return `https://your-site.github.io/freetime/?room=${encodeURIComponent(teacherRoomCode)}`;
+            const base = `https://your-site.github.io/freetime/?room=${encodeURIComponent(cleanRoom)}`;
+            return fbcEncoded ? `${base}&fbc=${encodeURIComponent(fbcEncoded)}` : base;
         }
 
         window.openQrModal = function () {
             const roomDisp = document.getElementById('qr-modal-room-display');
-            if (roomDisp) roomDisp.textContent = teacherRoomCode;
+            if (roomDisp) roomDisp.textContent = normalizeRoomCode(teacherRoomCode);
 
             const urlInput = document.getElementById('qr-url-input');
             const shareUrl = buildShareUrlWithRoom();
@@ -3821,18 +4161,17 @@ service cloud.firestore {
             const container = document.getElementById('qr-code-container');
             if (!container) return;
             container.innerHTML = '';
-            const size = qrZoomed ? 270 : 190;
-            try {
+            const size = qrZoomed ? 270 : 196;
+            const target = (urlText || '').trim() || buildShareUrlWithRoom();
+            if (typeof QRCode !== 'undefined') {
                 new QRCode(container, {
-                    text: (urlText || '').trim() || buildShareUrlWithRoom(),
+                    text: target,
                     width: size,
                     height: size,
                     colorDark: '#0F172A',
                     colorLight: '#FFFFFF',
                     correctLevel: QRCode.CorrectLevel.M
                 });
-            } catch (e) {
-                container.textContent = 'QR 생성 오류';
             }
         };
 
@@ -3841,7 +4180,7 @@ service cloud.firestore {
             const btn = document.getElementById('qr-zoom-btn');
             if (btn) {
                 btn.innerHTML = qrZoomed
-                    ? '<span>🔽</span><span>기본 크기로 축소</span>'
+                    ? '<span>🔎</span><span>기본 크기로 축소</span>'
                     : '<span>🔍</span><span>교실 TV용 크게 확대</span>';
             }
             const urlInput = document.getElementById('qr-url-input');
@@ -3849,15 +4188,18 @@ service cloud.firestore {
         };
 
         window.copyQrUrl = function () {
-            const urlInput = document.getElementById('qr-url-input');
-            if (!urlInput) return;
-            urlInput.select();
-            urlInput.setSelectionRange(0, 99999);
-            try { document.execCommand('copy'); } catch (e) {}
-            const fb = document.getElementById('qr-copy-feedback');
-            if (fb) {
-                fb.classList.remove('hidden');
-                setTimeout(() => fb.classList.add('hidden'), 2200);
+            const input = document.getElementById('qr-url-input');
+            const feedback = document.getElementById('qr-copy-feedback');
+            if (!input) return;
+            input.select();
+            try {
+                navigator.clipboard.writeText(input.value);
+            } catch (e) {
+                document.execCommand('copy');
+            }
+            if (feedback) {
+                feedback.classList.remove('hidden');
+                setTimeout(() => feedback.classList.add('hidden'), 2000);
             }
         };
 
@@ -3865,19 +4207,16 @@ service cloud.firestore {
         // 9. 랜덤 활동 추천 모달
         // ==========================================
         window.openRandomPicker = function () {
-            const visibleList = menus.filter(m => m.visible !== false);
-            if (visibleList.length === 0) return;
+            const available = menus.filter(m => m.visible !== false);
+            if (available.length === 0) return;
 
-            let picked = visibleList[Math.floor(Math.random() * visibleList.length)];
-            if (visibleList.length > 1 && currentRandomMenu && picked.id === currentRandomMenu.id) {
-                picked = visibleList[(visibleList.indexOf(picked) + 1) % visibleList.length];
-            }
-            currentRandomMenu = picked;
+            const chosen = available[Math.floor(Math.random() * available.length)];
+            currentRandomItem = chosen;
 
-            document.getElementById('random-icon').innerHTML = getMenuIllustration(picked.id);
-            document.getElementById('random-badge').textContent = picked.badge;
-            document.getElementById('random-title').textContent = picked.title;
-            document.getElementById('random-desc').textContent = picked.description;
+            document.getElementById('random-icon').innerHTML = getMenuIllustration(chosen.iconType);
+            document.getElementById('random-badge').textContent = chosen.badge;
+            document.getElementById('random-title').textContent = chosen.title;
+            document.getElementById('random-desc').textContent = chosen.description;
 
             const modal = document.getElementById('random-modal');
             modal.classList.remove('hidden');
@@ -3891,15 +4230,19 @@ service cloud.firestore {
         };
 
         window.launchRandomSelected = function () {
-            if (!currentRandomMenu) return;
-            const id = currentRandomMenu.id;
+            if (!currentRandomItem) return;
+            const id = currentRandomItem.id;
             closeRandomModal();
             openMenuActivity(id);
         };
 
         // ==========================================
-        // 10. 교사용 메뉴 관리 모달 (PIN 보호 적용)
+        // 10. 교사용 메뉴 관리 모달
         // ==========================================
+        window.openTeacherModal = function () {
+            requestTeacherAccess('menu');
+        };
+
         function openTeacherModalDirect() {
             renderTeacherMenuList();
             const modal = document.getElementById('teacher-modal');
@@ -3907,45 +4250,44 @@ service cloud.firestore {
             modal.classList.add('flex');
         }
 
-        window.openTeacherModal = function () {
-            requestTeacherAccess('menu');
-        };
-
         window.closeTeacherModal = function () {
             const modal = document.getElementById('teacher-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
-            renderMenus();
         };
 
         function renderTeacherMenuList() {
             const container = document.getElementById('teacher-menu-list');
             if (!container) return;
-            container.innerHTML = menus.map((m, idx) => {
-                const isVis = m.visible !== false;
-                return `
-                    <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2">
-                                <span class="text-xs sm:text-sm font-extrabold ${isVis ? 'text-slate-900' : 'text-slate-400 line-through'} truncate">${escapeHtml(m.title)}</span>
-                                <span class="text-[11px] font-bold text-slate-400 shrink-0">${escapeHtml(m.badge)}</span>
-                            </div>
-                            <p class="text-[11px] font-mono text-slate-400 truncate">${escapeHtml(m.url)}</p>
+
+            container.innerHTML = menus.map((m, idx) => `
+                <div class="flex items-center justify-between gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escapeHtml(m.title)}</span>
+                            <span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold text-slate-500">${escapeHtml(m.badge)}</span>
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="toggleMenuVisibility(${idx})" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${isVis ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-slate-200 text-slate-600 hover:bg-slate-300'}">
-                                ${isVis ? '표시 중' : '숨김'}
-                            </button>
-                            ${m.isCustom ? `
-                                <button type="button" onclick="deleteCustomMenu(${idx})" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">삭제</button>
-                            ` : ''}
-                        </div>
+                        <p class="text-[11px] font-mono text-slate-400 truncate mt-0.5">${escapeHtml(m.url)}</p>
                     </div>
-                `;
-            }).join('');
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="toggleMenuVisible(${idx})" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                            m.visible !== false
+                                ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                                : 'bg-slate-200 text-slate-600 hover:bg-slate-300'
+                        }">
+                            ${m.visible !== false ? '👁️ 표시중' : '🙈 숨김'}
+                        </button>
+                        ${!m.isDefault ? `
+                            <button type="button" onclick="deleteCustomMenu(${idx})" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">
+                                삭제
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
         }
 
-        window.toggleMenuVisibility = function (idx) {
+        window.toggleMenuVisible = function (idx) {
             if (!menus[idx]) return;
             menus[idx].visible = menus[idx].visible === false ? true : false;
             saveMenus();
@@ -3954,6 +4296,7 @@ service cloud.firestore {
         };
 
         window.deleteCustomMenu = function (idx) {
+            if (!menus[idx] || menus[idx].isDefault) return;
             menus.splice(idx, 1);
             saveMenus();
             renderTeacherMenuList();
@@ -3963,28 +4306,34 @@ service cloud.firestore {
         window.handleAddMenu = function (e) {
             e.preventDefault();
             const title = document.getElementById('new-title').value.trim();
-            const badge = document.getElementById('new-badge').value.trim() || '교사 추가 활동';
+            const badge = document.getElementById('new-badge').value.trim() || '선생님 추가 활동';
             const url = document.getElementById('new-url').value.trim();
-            const cat = document.getElementById('new-category').value;
-            const desc = document.getElementById('new-desc').value.trim() || '선생님이 추가한 자유시간 활동입니다.';
+            const category = document.getElementById('new-category').value;
+            const desc = document.getElementById('new-desc').value.trim() || '선생님이 새롭게 추가한 자유시간 추천 활동입니다.';
             const guide = document.getElementById('new-guide').value.trim();
 
             if (!title || !url) return;
 
             menus.unshift({
-                id: 'custom_' + Date.now(),
+                id: 'custom_' + Date.now().toString(36),
                 title,
-                badge,
                 url,
-                categories: ['core', cat],
+                badge,
                 description: desc,
-                about: desc,
-                steps: guide ? [guide] : [
-                    '새 창에서 사이트가 열리면 안내에 따라 활동을 시작합니다.',
-                    '소리는 작게 하고 바른 자세로 참여해요.'
+                siteAbout: desc,
+                usageSteps: guide ? [guide] : [
+                    '사이트 열기 버튼을 눌러 선생님이 안내한 활동 페이지로 이동합니다.',
+                    '바른 자세로 활동을 즐긴 뒤 정리 신호에 맞춰 메뉴판으로 돌아옵니다.'
                 ],
-                isCustom: true,
-                visible: true
+                categories: ['recommended', category],
+                theme: {
+                    badgeBg: 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
+                    btnBg: 'bg-slate-900 hover:bg-indigo-600 text-white',
+                    borderHover: 'hover:border-indigo-300'
+                },
+                iconType: 'default',
+                visible: true,
+                isDefault: false
             });
 
             saveMenus();
@@ -4001,19 +4350,23 @@ service cloud.firestore {
         };
 
         // ==========================================
-        // 11. 자체 내장 미니게임 ①: 2048 숫자 퍼즐
+        // 11. 자체 내장 게임 ① : 2048 숫자 퍼즐
         // ==========================================
+        const G2048_BEST_KEY = 'tablet_ft_2048_best_v1';
         let g2048Grid = [];
         let g2048Score = 0;
-        let g2048Best = Number(localStorage.getItem('g2048_best_v1') || 0);
+        let g2048Best = Number(localStorage.getItem(G2048_BEST_KEY) || 0);
         let g2048WonShown = false;
 
         window.open2048Modal = function () {
+            document.getElementById('g2048-best').textContent = String(g2048Best);
+            if (g2048Grid.length === 0) reset2048Game();
+            else render2048Board();
+
             const modal = document.getElementById('game2048-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            if (g2048Grid.length === 0) reset2048Game();
-            else render2048Board();
+            syncStudentActivity('puzzle2048', '2048 숫자 퍼즐', 'internal');
         };
 
         window.close2048Modal = function () {
@@ -4024,15 +4377,15 @@ service cloud.firestore {
         };
 
         window.reset2048Game = function () {
-            g2048Grid = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
+            g2048Grid = Array.from({ length: 4 }, () => Array(4).fill(0));
             g2048Score = 0;
             g2048WonShown = false;
             document.getElementById('g2048-win-overlay').classList.add('hidden');
             document.getElementById('g2048-win-overlay').classList.remove('flex');
             document.getElementById('g2048-over-overlay').classList.add('hidden');
             document.getElementById('g2048-over-overlay').classList.remove('flex');
-            spawn2048Tile();
-            spawn2048Tile();
+            add2048RandomTile();
+            add2048RandomTile();
             render2048Board();
         };
 
@@ -4041,51 +4394,51 @@ service cloud.firestore {
             document.getElementById('g2048-win-overlay').classList.remove('flex');
         };
 
-        function spawn2048Tile() {
-            const empties = [];
+        function add2048RandomTile() {
+            const empty = [];
             for (let r = 0; r < 4; r++) {
                 for (let c = 0; c < 4; c++) {
-                    if (g2048Grid[r][c] === 0) empties.push([r, c]);
+                    if (g2048Grid[r][c] === 0) empty.push([r, c]);
                 }
             }
-            if (empties.length === 0) return;
-            const [r, c] = empties[Math.floor(Math.random() * empties.length)];
+            if (empty.length === 0) return;
+            const [r, c] = empty[Math.floor(Math.random() * empty.length)];
             g2048Grid[r][c] = Math.random() < 0.9 ? 2 : 4;
         }
 
         function get2048TileStyle(val) {
-            const map = {
+            const styles = {
                 0: 'bg-[#CDC1B4] text-transparent',
-                2: 'bg-[#EEE4DA] text-[#776E65] text-2xl',
-                4: 'bg-[#EDE0C8] text-[#776E65] text-2xl',
-                8: 'bg-[#F2B179] text-white text-2xl',
-                16: 'bg-[#F59563] text-white text-2xl',
-                32: 'bg-[#F67C5F] text-white text-2xl',
-                64: 'bg-[#F65E3B] text-white text-2xl',
-                128: 'bg-[#EDCF72] text-white text-xl',
-                256: 'bg-[#EDCC61] text-white text-xl',
-                512: 'bg-[#EDC850] text-white text-xl',
-                1024: 'bg-[#EDC53F] text-white text-lg',
-                2048: 'bg-[#EDC22E] text-white text-lg'
+                2: 'bg-[#EEE4DA] text-[#776E65] text-2xl sm:text-3xl',
+                4: 'bg-[#EDE0C8] text-[#776E65] text-2xl sm:text-3xl',
+                8: 'bg-[#F2B179] text-white text-2xl sm:text-3xl',
+                16: 'bg-[#F59563] text-white text-2xl sm:text-3xl',
+                32: 'bg-[#F67C5F] text-white text-2xl sm:text-3xl',
+                64: 'bg-[#F65E3B] text-white text-2xl sm:text-3xl',
+                128: 'bg-[#EDCF72] text-white text-xl sm:text-2xl',
+                256: 'bg-[#EDCC61] text-white text-xl sm:text-2xl',
+                512: 'bg-[#EDC850] text-white text-xl sm:text-2xl',
+                1024: 'bg-[#EDC53F] text-white text-lg sm:text-xl',
+                2048: 'bg-[#EDC22E] text-white text-lg sm:text-xl'
             };
-            return map[val] || 'bg-slate-900 text-white text-base';
+            return styles[val] || 'bg-slate-900 text-amber-300 text-base sm:text-lg';
         }
 
         function render2048Board() {
             const board = document.getElementById('game2048-board');
             if (!board) return;
-            document.getElementById('g2048-score').textContent = g2048Score;
+            document.getElementById('g2048-score').textContent = String(g2048Score);
             if (g2048Score > g2048Best) {
                 g2048Best = g2048Score;
-                localStorage.setItem('g2048_best_v1', String(g2048Best));
+                localStorage.setItem(G2048_BEST_KEY, String(g2048Best));
+                document.getElementById('g2048-best').textContent = String(g2048Best);
             }
-            document.getElementById('g2048-best').textContent = g2048Best;
 
             let html = '';
             for (let r = 0; r < 4; r++) {
                 for (let c = 0; c < 4; c++) {
                     const v = g2048Grid[r][c];
-                    html += `<div class="rounded-xl font-mono font-black flex items-center justify-center select-none ${get2048TileStyle(v)} ${v > 0 ? 'tile-pop shadow-xs' : ''}">${v > 0 ? v : ''}</div>`;
+                    html += `<div class="rounded-xl flex items-center justify-center font-extrabold font-mono select-none ${get2048TileStyle(v)} ${v > 0 ? 'tile-pop shadow-xs' : ''}">${v > 0 ? v : ''}</div>`;
                 }
             }
             board.innerHTML = html;
@@ -4093,113 +4446,86 @@ service cloud.firestore {
 
         function slideRowLeft(row) {
             const arr = row.filter(v => v !== 0);
+            let gained = 0;
             for (let i = 0; i < arr.length - 1; i++) {
                 if (arr[i] === arr[i + 1]) {
                     arr[i] *= 2;
-                    g2048Score += arr[i];
+                    gained += arr[i];
                     arr.splice(i + 1, 1);
                 }
             }
             while (arr.length < 4) arr.push(0);
-            return arr;
+            return { row: arr, gained };
         }
 
         window.move2048 = function (dir) {
-            const before = JSON.stringify(g2048Grid);
-            if (dir === 'left') {
-                for (let r = 0; r < 4; r++) g2048Grid[r] = slideRowLeft(g2048Grid[r]);
-            } else if (dir === 'right') {
-                for (let r = 0; r < 4; r++) g2048Grid[r] = slideRowLeft([...g2048Grid[r]].reverse()).reverse();
-            } else if (dir === 'up') {
+            if (g2048Grid.length === 0) return;
+            const prevJson = JSON.stringify(g2048Grid);
+
+            if (dir === 'left' || dir === 'right') {
+                for (let r = 0; r < 4; r++) {
+                    const line = dir === 'right' ? [...g2048Grid[r]].reverse() : [...g2048Grid[r]];
+                    const res = slideRowLeft(line);
+                    g2048Score += res.gained;
+                    g2048Grid[r] = dir === 'right' ? res.row.reverse() : res.row;
+                }
+            } else {
                 for (let c = 0; c < 4; c++) {
                     const col = [g2048Grid[0][c], g2048Grid[1][c], g2048Grid[2][c], g2048Grid[3][c]];
-                    const next = slideRowLeft(col);
-                    for (let r = 0; r < 4; r++) g2048Grid[r][c] = next[r];
-                }
-            } else if (dir === 'down') {
-                for (let c = 0; c < 4; c++) {
-                    const col = [g2048Grid[3][c], g2048Grid[2][c], g2048Grid[1][c], g2048Grid[0][c]];
-                    const next = slideRowLeft(col);
-                    for (let r = 0; r < 4; r++) g2048Grid[3 - r][c] = next[r];
+                    const line = dir === 'down' ? [...col].reverse() : col;
+                    const res = slideRowLeft(line);
+                    g2048Score += res.gained;
+                    const nextCol = dir === 'down' ? res.row.reverse() : res.row;
+                    for (let r = 0; r < 4; r++) g2048Grid[r][c] = nextCol[r];
                 }
             }
 
-            if (JSON.stringify(g2048Grid) !== before) {
-                spawn2048Tile();
+            if (JSON.stringify(g2048Grid) !== prevJson) {
+                add2048RandomTile();
                 render2048Board();
-                check2048Status();
+
+                if (!g2048WonShown && g2048Grid.some(row => row.includes(2048))) {
+                    g2048WonShown = true;
+                    const winOv = document.getElementById('g2048-win-overlay');
+                    winOv.classList.remove('hidden');
+                    winOv.classList.add('flex');
+                } else if (is2048GameOver()) {
+                    const overOv = document.getElementById('g2048-over-overlay');
+                    overOv.classList.remove('hidden');
+                    overOv.classList.add('flex');
+                }
             }
         };
 
-        function check2048Status() {
-            if (!g2048WonShown) {
-                for (let r = 0; r < 4; r++) {
-                    if (g2048Grid[r].includes(2048)) {
-                        g2048WonShown = true;
-                        const winEl = document.getElementById('g2048-win-overlay');
-                        winEl.classList.remove('hidden');
-                        winEl.classList.add('flex');
-                        return;
-                    }
-                }
-            }
+        function is2048GameOver() {
             for (let r = 0; r < 4; r++) {
                 for (let c = 0; c < 4; c++) {
-                    if (g2048Grid[r][c] === 0) return;
-                    if (c < 3 && g2048Grid[r][c] === g2048Grid[r][c + 1]) return;
-                    if (r < 3 && g2048Grid[r][c] === g2048Grid[r + 1][c]) return;
+                    const v = g2048Grid[r][c];
+                    if (v === 0) return false;
+                    if (c < 3 && g2048Grid[r][c + 1] === v) return false;
+                    if (r < 3 && g2048Grid[r + 1][c] === v) return false;
                 }
             }
-            const overEl = document.getElementById('g2048-over-overlay');
-            overEl.classList.remove('hidden');
-            overEl.classList.add('flex');
+            return true;
         }
 
-        let touchStartX = 0, touchStartY = 0;
-        const board2048El = document.getElementById('game2048-board');
-        if (board2048El) {
-            board2048El.addEventListener('touchstart', (e) => {
-                touchStartX = e.touches[0].clientX;
-                touchStartY = e.touches[0].clientY;
-            }, { passive: true });
-            board2048El.addEventListener('touchend', (e) => {
-                const dx = e.changedTouches[0].clientX - touchStartX;
-                const dy = e.changedTouches[0].clientY - touchStartY;
-                if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
-                if (Math.abs(dx) > Math.abs(dy)) move2048(dx > 0 ? 'right' : 'left');
-                else move2048(dy > 0 ? 'down' : 'up');
-            }, { passive: true });
-        }
-
-        document.addEventListener('keydown', (e) => {
-            const modal = document.getElementById('game2048-modal');
-            if (!modal || modal.classList.contains('hidden')) return;
-            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
-                e.preventDefault();
-                if (e.key === 'ArrowUp') move2048('up');
-                if (e.key === 'ArrowDown') move2048('down');
-                if (e.key === 'ArrowLeft') move2048('left');
-                if (e.key === 'ArrowRight') move2048('right');
-            }
-        });
-
         // ==========================================
-        // 12. 자체 내장 미니게임 ②: 메모리 카드 짝맞추기
+        // 12. 자체 내장 게임 ② : 메모리 카드 짝맞추기
         // ==========================================
-        const MEM_EMOJIS = ['🐶', '🐱', '🦊', '🐼', '🦁', '🐸', '🐧', '🦄', '🍎', '🍓', '🚀', '⚽'];
+        const MEM_EMOJIS = ['🐶', '🐱', '🦊', '🐼', '🐨', '🦁', '🐸', '🐧', '🍎', '🍓', '🍉', '🍇'];
         let memCurrentLevel = 'easy';
         let memCards = [];
         let memFlipped = [];
         let memLock = false;
         let memMoves = 0;
         let memMatchedPairs = 0;
-        let memTotalPairs = 6;
 
         window.openMemoryModal = function () {
+            initMemoryGame(memCurrentLevel);
             const modal = document.getElementById('memory-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            initMemoryGame(memCurrentLevel);
+            syncStudentActivity('memorygame', '메모리 카드 짝맞추기', 'internal');
         };
 
         window.closeMemoryModal = function () {
@@ -4211,11 +4537,10 @@ service cloud.firestore {
 
         window.initMemoryGame = function (level) {
             memCurrentLevel = level || 'easy';
-            memTotalPairs = memCurrentLevel === 'easy' ? 6 : (memCurrentLevel === 'normal' ? 8 : 10);
-            memMoves = 0;
-            memMatchedPairs = 0;
             memFlipped = [];
             memLock = false;
+            memMoves = 0;
+            memMatchedPairs = 0;
 
             document.querySelectorAll('.mem-lv-btn').forEach(btn => {
                 const active = btn.dataset.memLv === memCurrentLevel;
@@ -4224,39 +4549,40 @@ service cloud.firestore {
                     : 'mem-lv-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 hover:bg-slate-100 transition';
             });
 
-            const winOv = document.getElementById('mem-win-overlay');
-            winOv.classList.add('hidden');
-            winOv.classList.remove('flex');
+            const pairCount = memCurrentLevel === 'easy' ? 6 : memCurrentLevel === 'normal' ? 8 : 10;
+            const picked = MEM_EMOJIS.slice(0, pairCount);
+            const deck = [...picked, ...picked].sort(() => Math.random() - 0.5);
 
-            const chosen = [...MEM_EMOJIS].sort(() => Math.random() - 0.5).slice(0, memTotalPairs);
-            memCards = [...chosen, ...chosen]
-                .sort(() => Math.random() - 0.5)
-                .map((emoji, idx) => ({ id: idx, emoji, flipped: false, matched: false }));
+            memCards = deck.map((emoji, idx) => ({
+                id: idx,
+                emoji,
+                flipped: false,
+                matched: false
+            }));
 
+            document.getElementById('mem-win-overlay').classList.add('hidden');
+            document.getElementById('mem-win-overlay').classList.remove('flex');
             renderMemoryBoard();
         };
 
         function renderMemoryBoard() {
             const board = document.getElementById('memory-board');
             if (!board) return;
-            document.getElementById('mem-moves').textContent = memMoves;
-            document.getElementById('mem-pairs').textContent = memTotalPairs - memMatchedPairs;
-
-            board.className = memCurrentLevel === 'hard'
-                ? 'grid grid-cols-5 gap-2 w-full'
-                : 'grid grid-cols-4 gap-2 sm:gap-2.5 w-full';
+            const totalPairs = memCards.length / 2;
+            document.getElementById('mem-moves').textContent = String(memMoves);
+            document.getElementById('mem-pairs').textContent = String(totalPairs - memMatchedPairs);
 
             board.innerHTML = memCards.map((c, idx) => {
-                const show = c.flipped || c.matched;
+                const isOpen = c.flipped || c.matched;
                 return `
-                    <button type="button" onclick="flipMemoryCard(${idx})" class="aspect-square rounded-2xl border-2 text-2xl sm:text-3xl flex items-center justify-center font-bold transition transform active:scale-95 ${
+                    <button type="button" onclick="flipMemoryCard(${idx})" class="aspect-square rounded-2xl flex items-center justify-center text-2xl sm:text-3xl font-extrabold transition shadow-xs ${
                         c.matched
-                            ? 'bg-emerald-50 border-emerald-300 opacity-90'
-                            : show
-                                ? 'bg-white border-pink-400 shadow-sm'
-                                : 'bg-gradient-to-br from-pink-500 to-rose-500 border-pink-600 text-white shadow-xs'
+                            ? 'bg-emerald-50 border-2 border-emerald-400 scale-95'
+                            : isOpen
+                                ? 'bg-white border-2 border-pink-400'
+                                : 'bg-gradient-to-br from-pink-500 to-rose-500 text-white hover:opacity-95 active:scale-95'
                     }">
-                        ${show ? c.emoji : '?'}
+                        ${isOpen ? c.emoji : '❓'}
                     </button>
                 `;
             }).join('');
@@ -4283,11 +4609,11 @@ service cloud.firestore {
                     memLock = false;
                     renderMemoryBoard();
 
-                    if (memMatchedPairs === memTotalPairs) {
+                    if (memMatchedPairs === memCards.length / 2) {
                         document.getElementById('mem-win-msg').textContent = `총 ${memMoves}번 만에 모든 짝을 찾았어요!`;
-                        const winOv = document.getElementById('mem-win-overlay');
-                        winOv.classList.remove('hidden');
-                        winOv.classList.add('flex');
+                        const ov = document.getElementById('mem-win-overlay');
+                        ov.classList.remove('hidden');
+                        ov.classList.add('flex');
                     }
                 } else {
                     setTimeout(() => {
@@ -4302,42 +4628,22 @@ service cloud.firestore {
         };
 
         // ==========================================
-        // 13. 자체 내장 미니게임 ③: 스도쿠 6x6 / 9x9
+        // 13. 자체 내장 게임 ③ : 스도쿠 6x6 / 9x9
         // ==========================================
         let sdkMode = '6x6';
         let sdkSize = 6;
         let sdkSolution = [];
-        let sdkPuzzle = [];
-        let sdkUserGrid = [];
-        let sdkSelected = null;
+        let sdkBoard = [];
+        let sdkFixed = [];
+        let sdkSelected = [0, 0];
         let sdkHints = 3;
 
-        const BASE_6X6 = [
-            [1, 2, 3, 4, 5, 6],
-            [4, 5, 6, 1, 2, 3],
-            [2, 3, 1, 5, 6, 4],
-            [5, 6, 4, 2, 3, 1],
-            [3, 1, 2, 6, 4, 5],
-            [6, 4, 5, 3, 1, 2]
-        ];
-
-        const BASE_9X9 = [
-            [5, 3, 4, 6, 7, 8, 9, 1, 2],
-            [6, 7, 2, 1, 9, 5, 3, 4, 8],
-            [1, 9, 8, 3, 4, 2, 5, 6, 7],
-            [8, 5, 9, 7, 6, 1, 4, 2, 3],
-            [4, 2, 6, 8, 5, 3, 7, 9, 1],
-            [7, 1, 3, 9, 2, 4, 8, 5, 6],
-            [9, 6, 1, 5, 3, 7, 2, 8, 4],
-            [2, 8, 7, 4, 1, 9, 6, 3, 5],
-            [3, 4, 5, 2, 8, 6, 1, 7, 9]
-        ];
-
         window.openSudokuModal = function () {
+            initSudokuGame(sdkMode);
             const modal = document.getElementById('sudoku-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            initSudokuGame(sdkMode);
+            syncStudentActivity('sudokugame', '스도쿠 6×6 / 9×9', 'internal');
         };
 
         window.closeSudokuModal = function () {
@@ -4347,18 +4653,21 @@ service cloud.firestore {
             syncStudentActivity('menu', '메뉴판 둘러보기', 'browsing');
         };
 
-        function generateRandomizedSudoku(size) {
-            const base = size === 6 ? BASE_6X6 : BASE_9X9;
+        function generateSolvedSudoku(size) {
+            const boxR = size === 6 ? 2 : 3;
+            const boxC = 3;
+            const base = (r, c) => (boxC * (r % boxR) + Math.floor(r / boxR) + c) % size;
             const nums = Array.from({ length: size }, (_, i) => i + 1).sort(() => Math.random() - 0.5);
-            const mapped = base.map(row => row.map(v => nums[v - 1]));
-            return Math.random() < 0.5 ? mapped : mapped[0].map((_, c) => mapped.map(r => r[c]));
+            return Array.from({ length: size }, (_, r) =>
+                Array.from({ length: size }, (_, c) => nums[base(r, c)])
+            );
         }
 
         window.initSudokuGame = function (mode) {
             sdkMode = mode || '6x6';
             sdkSize = sdkMode === '6x6' ? 6 : 9;
             sdkHints = 3;
-            sdkSelected = null;
+            sdkSelected = [0, 0];
 
             document.querySelectorAll('.sdk-mode-btn').forEach(btn => {
                 const active = btn.dataset.sdkMode === sdkMode;
@@ -4367,25 +4676,24 @@ service cloud.firestore {
                     : 'sdk-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 hover:bg-slate-100 transition';
             });
 
-            document.getElementById('sdk-hint-count').textContent = sdkHints;
-            const winOv = document.getElementById('sdk-win-overlay');
-            winOv.classList.add('hidden');
-            winOv.classList.remove('flex');
+            sdkSolution = generateSolvedSudoku(sdkSize);
+            sdkBoard = sdkSolution.map(row => [...row]);
+            sdkFixed = Array.from({ length: sdkSize }, () => Array(sdkSize).fill(true));
 
-            sdkSolution = generateRandomizedSudoku(sdkSize);
-            const blanks = sdkMode === '6x6' ? 14 : (sdkMode === '9x9-easy' ? 32 : 44);
-            sdkPuzzle = sdkSolution.map(r => [...r]);
-
+            const holes = sdkMode === '6x6' ? 14 : sdkMode === '9x9-easy' ? 32 : 44;
             let removed = 0;
-            while (removed < blanks) {
+            while (removed < holes) {
                 const r = Math.floor(Math.random() * sdkSize);
                 const c = Math.floor(Math.random() * sdkSize);
-                if (sdkPuzzle[r][c] !== 0) {
-                    sdkPuzzle[r][c] = 0;
+                if (sdkBoard[r][c] !== 0) {
+                    sdkBoard[r][c] = 0;
+                    sdkFixed[r][c] = false;
                     removed++;
                 }
             }
-            sdkUserGrid = sdkPuzzle.map(r => [...r]);
+
+            document.getElementById('sdk-win-overlay').classList.add('hidden');
+            document.getElementById('sdk-win-overlay').classList.remove('flex');
             renderSudokuBoard();
             renderSudokuNumpad();
         };
@@ -4393,6 +4701,7 @@ service cloud.firestore {
         function renderSudokuBoard() {
             const board = document.getElementById('sudoku-board');
             if (!board) return;
+            document.getElementById('sdk-hint-count').textContent = String(sdkHints);
             board.style.gridTemplateColumns = `repeat(${sdkSize}, minmax(0, 1fr))`;
 
             const boxR = sdkSize === 6 ? 2 : 3;
@@ -4401,20 +4710,20 @@ service cloud.firestore {
 
             for (let r = 0; r < sdkSize; r++) {
                 for (let c = 0; c < sdkSize; c++) {
-                    const val = sdkUserGrid[r][c];
-                    const isFixed = sdkPuzzle[r][c] !== 0;
-                    const isSel = sdkSelected && sdkSelected[0] === r && sdkSelected[1] === c;
-                    const isWrong = !isFixed && val !== 0 && val !== sdkSolution[r][c];
+                    const val = sdkBoard[r][c];
+                    const isFixed = sdkFixed[r][c];
+                    const isSel = sdkSelected[0] === r && sdkSelected[1] === c;
+                    const isWrong = val !== 0 && val !== sdkSolution[r][c];
 
-                    const borderR = (c + 1) % boxC === 0 && c < sdkSize - 1 ? 'border-r-2 border-r-slate-800' : 'border-r border-r-slate-200';
-                    const borderB = (r + 1) % boxR === 0 && r < sdkSize - 1 ? 'border-b-2 border-b-slate-800' : 'border-b border-b-slate-200';
+                    const borderRight = (c + 1) % boxC === 0 && c < sdkSize - 1 ? 'border-r-2 border-r-slate-800' : 'border-r border-r-slate-200';
+                    const borderBottom = (r + 1) % boxR === 0 && r < sdkSize - 1 ? 'border-b-2 border-b-slate-800' : 'border-b border-b-slate-200';
 
                     html += `
-                        <button type="button" onclick="selectSudokuCell(${r}, ${c})" class="aspect-square flex items-center justify-center font-mono font-extrabold text-sm sm:text-base ${borderR} ${borderB} ${
+                        <button type="button" onclick="selectSudokuCell(${r}, ${c})" class="aspect-square flex items-center justify-center font-mono font-extrabold ${sdkSize === 6 ? 'text-lg sm:text-xl' : 'text-sm sm:text-base'} ${borderRight} ${borderBottom} ${
                             isSel
-                                ? 'bg-indigo-100 ring-2 ring-inset ring-indigo-600'
+                                ? 'bg-indigo-100 text-indigo-900'
                                 : isFixed
-                                    ? 'bg-slate-50 text-slate-900'
+                                    ? 'bg-slate-100/90 text-slate-900'
                                     : isWrong
                                         ? 'bg-rose-50 text-rose-600'
                                         : 'bg-white text-indigo-600'
@@ -4432,7 +4741,7 @@ service cloud.firestore {
             if (!pad) return;
             pad.className = sdkSize === 6 ? 'grid grid-cols-6 gap-1.5 mb-2' : 'grid grid-cols-9 gap-1 mb-2';
             pad.innerHTML = Array.from({ length: sdkSize }, (_, i) => i + 1).map(n => `
-                <button type="button" onclick="inputSudokuNumber(${n})" class="py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-600 text-indigo-900 hover:text-white font-mono font-extrabold text-sm transition active:scale-95">
+                <button type="button" onclick="inputSudokuNumber(${n})" class="py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-800 font-mono font-extrabold text-sm sm:text-base transition">
                     ${n}
                 </button>
             `).join('');
@@ -4444,58 +4753,56 @@ service cloud.firestore {
         };
 
         window.inputSudokuNumber = function (num) {
-            if (!sdkSelected) return;
             const [r, c] = sdkSelected;
-            if (sdkPuzzle[r][c] !== 0) return;
-            sdkUserGrid[r][c] = num;
+            if (sdkFixed[r][c]) return;
+            sdkBoard[r][c] = num;
             renderSudokuBoard();
-            checkSudokuWin();
+
+            const solved = sdkBoard.every((row, ri) => row.every((v, ci) => v === sdkSolution[ri][ci]));
+            if (solved) {
+                const ov = document.getElementById('sdk-win-overlay');
+                ov.classList.remove('hidden');
+                ov.classList.add('flex');
+            }
         };
 
         window.eraseSudokuCell = function () {
-            if (!sdkSelected) return;
             const [r, c] = sdkSelected;
-            if (sdkPuzzle[r][c] !== 0) return;
-            sdkUserGrid[r][c] = 0;
+            if (sdkFixed[r][c]) return;
+            sdkBoard[r][c] = 0;
             renderSudokuBoard();
         };
 
         window.useSudokuHint = function () {
             if (sdkHints <= 0) return;
-            const empties = [];
-            for (let r = 0; r < sdkSize; r++) {
-                for (let c = 0; c < sdkSize; c++) {
-                    if (sdkUserGrid[r][c] !== sdkSolution[r][c]) empties.push([r, c]);
+            const [r, c] = sdkSelected;
+            if (sdkBoard[r][c] === sdkSolution[r][c]) {
+                for (let ri = 0; ri < sdkSize; ri++) {
+                    for (let ci = 0; ci < sdkSize; ci++) {
+                        if (sdkBoard[ri][ci] !== sdkSolution[ri][ci]) {
+                            sdkSelected = [ri, ci];
+                            sdkBoard[ri][ci] = sdkSolution[ri][ci];
+                            sdkFixed[ri][ci] = true;
+                            sdkHints -= 1;
+                            renderSudokuBoard();
+                            return;
+                        }
+                    }
                 }
+                return;
             }
-            if (empties.length === 0) return;
-            const [r, c] = empties[Math.floor(Math.random() * empties.length)];
-            sdkUserGrid[r][c] = sdkSolution[r][c];
+            sdkBoard[r][c] = sdkSolution[r][c];
+            sdkFixed[r][c] = true;
             sdkHints -= 1;
-            document.getElementById('sdk-hint-count').textContent = sdkHints;
-            sdkSelected = [r, c];
             renderSudokuBoard();
-            checkSudokuWin();
         };
 
-        function checkSudokuWin() {
-            for (let r = 0; r < sdkSize; r++) {
-                for (let c = 0; c < sdkSize; c++) {
-                    if (sdkUserGrid[r][c] !== sdkSolution[r][c]) return;
-                }
-            }
-            const winOv = document.getElementById('sdk-win-overlay');
-            winOv.classList.remove('hidden');
-            winOv.classList.add('flex');
-        }
-
         // ==========================================
-        // 14. 자체 내장 미니게임 ④: 네모로직 (노노그램)
+        // 14. 자체 내장 게임 ④ : 네모로직 (노노그램)
         // ==========================================
         const NONO_STAGES = [
             {
                 name: '1단계: 하트 (5×5)',
-                color: '#F43F5E',
                 grid: [
                     [0, 1, 0, 1, 0],
                     [1, 1, 1, 1, 1],
@@ -4505,8 +4812,7 @@ service cloud.firestore {
                 ]
             },
             {
-                name: '2단계: 스마일 (5×5)',
-                color: '#F59E0B',
+                name: '2단계: 웃는 얼굴 (5×5)',
                 grid: [
                     [0, 1, 0, 1, 0],
                     [0, 1, 0, 1, 0],
@@ -4516,58 +4822,15 @@ service cloud.firestore {
                 ]
             },
             {
-                name: '3단계: 작은 집 (6×6)',
-                color: '#3B82F6',
+                name: '3단계: 로켓 (7×7)',
                 grid: [
-                    [0, 0, 1, 1, 0, 0],
-                    [0, 1, 1, 1, 1, 0],
-                    [1, 1, 1, 1, 1, 1],
-                    [0, 1, 0, 0, 1, 0],
-                    [0, 1, 0, 0, 1, 0],
-                    [0, 1, 1, 1, 1, 0]
-                ]
-            },
-            {
-                name: '4단계: 고양이 (7×7)',
-                color: '#8B5CF6',
-                grid: [
-                    [1, 0, 0, 0, 0, 0, 1],
-                    [1, 1, 0, 0, 0, 1, 1],
-                    [1, 1, 1, 1, 1, 1, 1],
-                    [1, 0, 1, 1, 1, 0, 1],
-                    [1, 1, 1, 0, 1, 1, 1],
+                    [0, 0, 0, 1, 0, 0, 0],
+                    [0, 0, 1, 1, 1, 0, 0],
+                    [0, 0, 1, 0, 1, 0, 0],
+                    [0, 0, 1, 1, 1, 0, 0],
                     [0, 1, 1, 1, 1, 1, 0],
-                    [0, 0, 1, 1, 1, 0, 0]
-                ]
-            },
-            {
-                name: '5단계: 우주 로켓 (8×8)',
-                color: '#0EA5E9',
-                grid: [
-                    [0, 0, 0, 1, 1, 0, 0, 0],
-                    [0, 0, 1, 1, 1, 1, 0, 0],
-                    [0, 0, 1, 0, 0, 1, 0, 0],
-                    [0, 0, 1, 1, 1, 1, 0, 0],
-                    [0, 1, 1, 1, 1, 1, 1, 0],
-                    [1, 1, 1, 1, 1, 1, 1, 1],
-                    [0, 0, 1, 0, 0, 1, 0, 0],
-                    [0, 1, 0, 0, 0, 0, 1, 0]
-                ]
-            },
-            {
-                name: '6단계: 황금 왕관 (10×10)',
-                color: '#EAB308',
-                grid: [
-                    [0, 0, 0, 0, 1, 1, 0, 0, 0, 0],
-                    [1, 0, 0, 0, 1, 1, 0, 0, 0, 1],
-                    [1, 1, 0, 1, 1, 1, 1, 0, 1, 1],
-                    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-                    [1, 1, 0, 1, 1, 1, 1, 0, 1, 1],
-                    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-                    [0, 1, 1, 1, 1, 1, 1, 1, 1, 0],
-                    [0, 1, 1, 1, 1, 1, 1, 1, 1, 0],
-                    [0, 1, 1, 1, 1, 1, 1, 1, 1, 0],
-                    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+                    [1, 1, 0, 1, 0, 1, 1],
+                    [0, 0, 1, 0, 1, 0, 0]
                 ]
             }
         ];
@@ -4575,17 +4838,17 @@ service cloud.firestore {
         let nonoStageIdx = 0;
         let nonoUserGrid = [];
         let nonoTool = 'fill';
-        let nonoCleared = false;
 
         window.openNonogramModal = function () {
             const select = document.getElementById('nono-stage-select');
-            if (select && select.options.length === 0) {
+            if (select) {
                 select.innerHTML = NONO_STAGES.map((st, i) => `<option value="${i}">${escapeHtml(st.name)}</option>`).join('');
             }
+            initNonogramGame(nonoStageIdx);
             const modal = document.getElementById('nonogram-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            initNonogramGame(nonoStageIdx);
+            syncStudentActivity('nonogramgame', '네모로직 픽셀 퍼즐', 'internal');
         };
 
         window.closeNonogramModal = function () {
@@ -4599,26 +4862,25 @@ service cloud.firestore {
             nonoTool = tool;
             const fillBtn = document.getElementById('nono-tool-fill');
             const crossBtn = document.getElementById('nono-tool-cross');
-            fillBtn.className = tool === 'fill'
-                ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-sm transition'
-                : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition';
-            crossBtn.className = tool === 'cross'
-                ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-sm transition'
-                : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition';
+            if (fillBtn && crossBtn) {
+                fillBtn.className = tool === 'fill'
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-sm transition'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition';
+                crossBtn.className = tool === 'cross'
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-sm transition'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition';
+            }
         };
 
         function getLineHints(arr) {
-            const hints = [];
+            const res = [];
             let cnt = 0;
-            for (const v of arr) {
+            arr.forEach(v => {
                 if (v === 1) cnt++;
-                else if (cnt > 0) {
-                    hints.push(cnt);
-                    cnt = 0;
-                }
-            }
-            if (cnt > 0) hints.push(cnt);
-            return hints.length > 0 ? hints : [0];
+                else if (cnt > 0) { res.push(cnt); cnt = 0; }
+            });
+            if (cnt > 0) res.push(cnt);
+            return res.length > 0 ? res : [0];
         }
 
         window.initNonogramGame = function (idx) {
@@ -4626,121 +4888,120 @@ service cloud.firestore {
             const select = document.getElementById('nono-stage-select');
             if (select) select.value = String(nonoStageIdx);
 
-            const size = NONO_STAGES[nonoStageIdx].grid.length;
+            const stage = NONO_STAGES[nonoStageIdx];
+            const size = stage.grid.length;
             nonoUserGrid = Array.from({ length: size }, () => Array(size).fill(0));
-            nonoCleared = false;
-
-            const banner = document.getElementById('nono-win-banner');
-            if (banner) banner.classList.add('hidden');
-
+            document.getElementById('nono-win-banner').classList.add('hidden');
             renderNonogramBoard();
-        };
-
-        window.nextNonogramStage = function () {
-            initNonogramGame((nonoStageIdx + 1) % NONO_STAGES.length);
         };
 
         function renderNonogramBoard() {
             const container = document.getElementById('nonogram-container');
             if (!container) return;
-
             const stage = NONO_STAGES[nonoStageIdx];
-            const sol = stage.grid;
-            const size = sol.length;
-            const rowHints = sol.map(r => getLineHints(r));
-            const colHints = Array.from({ length: size }, (_, c) => getLineHints(sol.map(r => r[c])));
+            const size = stage.grid.length;
 
-            const cellPx = size <= 6 ? 'w-9 h-9 sm:w-10 sm:h-10' : (size <= 8 ? 'w-7 h-7 sm:w-8 sm:h-8' : 'w-6 h-6 sm:w-7 sm:h-7');
+            const rowHints = stage.grid.map(row => getLineHints(row));
+            const colHints = Array.from({ length: size }, (_, c) => getLineHints(stage.grid.map(r => r[c])));
 
-            let html = '<table class="border-collapse select-none"><thead><tr><th class="p-1"></th>';
-            for (let c = 0; c < size; c++) {
-                html += `<th class="align-bottom pb-1.5 px-0.5 text-[11px] font-mono font-extrabold text-slate-600 leading-tight">${colHints[c].join('<br>')}</th>`;
-            }
-            html += '</tr></thead><tbody>';
+            let html = `<table class="border-collapse select-none"><thead><tr><th class="p-1"></th>`;
+            colHints.forEach(h => {
+                html += `<th class="p-1.5 align-bottom text-center font-mono text-xs font-extrabold text-slate-600 leading-tight">${h.join('<br>')}</th>`;
+            });
+            html += `</tr></thead><tbody>`;
 
             for (let r = 0; r < size; r++) {
-                html += `<tr><td class="pr-2 text-right text-[11px] font-mono font-extrabold text-slate-600 whitespace-nowrap">${rowHints[r].join(' ')}</td>`;
+                html += `<tr><th class="pr-2 text-right font-mono text-xs font-extrabold text-slate-600 whitespace-nowrap">${rowHints[r].join(' ')}</th>`;
                 for (let c = 0; c < size; c++) {
-                    const state = nonoUserGrid[r][c];
-                    const bgStyle = nonoCleared && sol[r][c] === 1
-                        ? `background-color: ${stage.color};`
-                        : '';
-                    const cellClass = nonoCleared
-                        ? (sol[r][c] === 1 ? 'border-slate-300' : 'bg-white border-slate-200')
-                        : state === 1
-                            ? 'bg-slate-800 border-slate-700'
-                            : state === 2
-                                ? 'bg-slate-50 border-slate-300 text-rose-500 font-bold text-xs'
-                                : 'bg-white hover:bg-slate-100 border-slate-300';
-
+                    const st = nonoUserGrid[r][c];
                     html += `
-                        <td class="p-0">
-                            <button type="button" onclick="toggleNonogramCell(${r}, ${c})" style="${bgStyle}" class="${cellPx} border ${cellClass} flex items-center justify-center transition">
-                                ${!nonoCleared && state === 2 ? '✕' : ''}
+                        <td class="p-0.5">
+                            <button type="button" onclick="toggleNonogramCell(${r}, ${c})" class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg border border-slate-300 flex items-center justify-center font-extrabold text-sm transition ${
+                                st === 1
+                                    ? 'bg-teal-600 border-teal-700 text-white'
+                                    : st === 2
+                                        ? 'bg-slate-100 text-rose-500'
+                                        : 'bg-white hover:bg-slate-50'
+                            }">
+                                ${st === 2 ? '✕' : ''}
                             </button>
                         </td>
                     `;
                 }
-                html += '</tr>';
+                html += `</tr>`;
             }
-            html += '</tbody></table>';
+            html += `</tbody></table>`;
             container.innerHTML = html;
         }
 
         window.toggleNonogramCell = function (r, c) {
-            if (nonoCleared) return;
-            const cur = nonoUserGrid[r][c];
-            if (nonoTool === 'fill') {
-                nonoUserGrid[r][c] = cur === 1 ? 0 : 1;
-            } else {
-                nonoUserGrid[r][c] = cur === 2 ? 0 : 2;
-            }
+            const targetVal = nonoTool === 'fill' ? 1 : 2;
+            nonoUserGrid[r][c] = nonoUserGrid[r][c] === targetVal ? 0 : targetVal;
             renderNonogramBoard();
             checkNonogramWin();
         };
 
         window.useNonogramHint = function () {
-            if (nonoCleared) return;
-            const sol = NONO_STAGES[nonoStageIdx].grid;
-            const size = sol.length;
-            const candidates = [];
+            const stage = NONO_STAGES[nonoStageIdx];
+            const size = stage.grid.length;
             for (let r = 0; r < size; r++) {
-                let rowOk = true;
-                for (let c = 0; c < size; c++) {
-                    if ((nonoUserGrid[r][c] === 1 ? 1 : 0) !== sol[r][c]) {
-                        rowOk = false;
-                        break;
+                const rowOk = stage.grid[r].every((v, c) => (nonoUserGrid[r][c] === 1 ? 1 : 0) === v);
+                if (!rowOk) {
+                    for (let c = 0; c < size; c++) {
+                        nonoUserGrid[r][c] = stage.grid[r][c] === 1 ? 1 : 2;
                     }
+                    renderNonogramBoard();
+                    checkNonogramWin();
+                    return;
                 }
-                if (!rowOk) candidates.push(r);
             }
-            if (candidates.length === 0) return;
-            const targetRow = candidates[Math.floor(Math.random() * candidates.length)];
-            for (let c = 0; c < size; c++) {
-                nonoUserGrid[targetRow][c] = sol[targetRow][c] === 1 ? 1 : 2;
-            }
-            renderNonogramBoard();
-            checkNonogramWin();
+        };
+
+        window.nextNonogramStage = function () {
+            initNonogramGame(nonoStageIdx + 1);
         };
 
         function checkNonogramWin() {
             const stage = NONO_STAGES[nonoStageIdx];
-            const sol = stage.grid;
-            const size = sol.length;
-            for (let r = 0; r < size; r++) {
-                for (let c = 0; c < size; c++) {
-                    const filled = nonoUserGrid[r][c] === 1 ? 1 : 0;
-                    if (filled !== sol[r][c]) return;
-                }
-            }
-            nonoCleared = true;
-            renderNonogramBoard();
-            const banner = document.getElementById('nono-win-banner');
-            const title = document.getElementById('nono-win-title');
-            if (banner && title) {
+            const won = stage.grid.every((row, r) =>
+                row.every((v, c) => (nonoUserGrid[r][c] === 1 ? 1 : 0) === v)
+            );
+            if (won) {
+                const banner = document.getElementById('nono-win-banner');
+                const title = document.getElementById('nono-win-title');
                 title.textContent = `🎉 완성! "${stage.name}" 픽셀 그림이 나타났어요!`;
                 banner.classList.remove('hidden');
             }
+        }
+
+        // 키보드 & 터치 스와이프 이벤트 (2048)
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('game2048-modal');
+            if (!modal || modal.classList.contains('hidden')) return;
+            if (e.key === 'ArrowLeft') { e.preventDefault(); move2048('left'); }
+            else if (e.key === 'ArrowRight') { e.preventDefault(); move2048('right'); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); move2048('up'); }
+            else if (e.key === 'ArrowDown') { e.preventDefault(); move2048('down'); }
+        });
+
+        let touchStartX = 0;
+        let touchStartY = 0;
+        const board2048El = document.getElementById('game2048-board');
+        if (board2048El) {
+            board2048El.addEventListener('touchstart', (e) => {
+                if (e.touches.length > 0) {
+                    touchStartX = e.touches[0].clientX;
+                    touchStartY = e.touches[0].clientY;
+                }
+            }, { passive: true });
+            board2048El.addEventListener('touchend', (e) => {
+                if (e.changedTouches.length === 0) return;
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                const dy = e.changedTouches[0].clientY - touchStartY;
+                if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+                if (Math.abs(dx) > Math.abs(dy)) move2048(dx > 0 ? 'right' : 'left');
+                else move2048(dy > 0 ? 'down' : 'up');
+            }, { passive: true });
         }
 
         // ==========================================
@@ -4754,8 +5015,12 @@ service cloud.firestore {
             setupVisibilityTracking();
             initFirebaseSync();
 
-            // 접속 시 항상 주의사항 & 약속 타자 서약 모달 먼저 표시
-            openPledgeModal(false);
+            if (pledgeCompleted && currentStudentRoom && currentStudentName) {
+                syncStudentActivity('menu', '메뉴판 둘러보기', 'browsing');
+                updatePartyUI();
+            } else {
+                openPledgeModal(false);
+            }
         });
     </script>
 </body>
